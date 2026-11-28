@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# flib: every library in nixpkgs, from the nix-index database, so it finds
+# ones with no .pc file too. lists shared/static libs, pkg-config files and
+# cmake package configs
+#   flib [query]           pick in fzf, prints the attribute for buildInputs
+#   flib --rofi [args]     pick in rofi, copies the attribute
+
+set -euo pipefail
+
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/flib
+# the nix-locate wrapper's store path changes with its database
+index=$cache/$(readlink -f "$(command -v nix-locate)" | sha1sum | cut -c1-12).tsv
+
+pattern='/lib/lib[^/]*\.(so|a)$|/lib/pkgconfig/[^/]*\.pc$|/(lib|share)/(cmake/)?[^/]+/(cmake/)?[^/]+([Cc]onfig|-config)\.cmake$'
+
+# name kind attr path, with .out .dev .lib dropped from attr since
+# buildInputs picks those outputs itself
+build_index() {
+	mkdir -p "$cache"
+	rm -f "$cache"/*.tsv
+	nix-locate --color never --type r --type s --regex "$pattern" |
+		awk '{
+			attr = $1; path = $4; n = split(path, part, "/"); file = part[n]
+			sub(/\.(out|dev|lib)$/, "", attr)
+			if (file ~ /\.cmake$/) { kind = "cmake"; name = file; sub(/-?[Cc]onfig\.cmake$/, "", name) }
+			else if (file ~ /\.pc$/) { kind = "pc"; name = substr(file, 1, length(file) - 3) }
+			else if (file ~ /\.so$/) { kind = "so"; name = substr(file, 1, length(file) - 3) }
+			else { kind = "a"; name = substr(file, 1, length(file) - 2) }
+			print name "\t" kind "\t" attr "\t" path
+		}' | sort -u >"$index.tmp"
+	mv "$index.tmp" "$index"
+}
+
+if [[ ${1:-} == --rofi ]]; then
+	[[ -s $index ]] || {
+		notify-send flib "indexing nixpkgs libraries"
+		build_index
+	}
+	pick=$(rofi -dmenu -i -p lib -display-columns 1,2,3 \
+		-display-column-separator '\t' "${@:2}" <"$index") || exit 1
+	attr=$(cut -f3 <<<"$pick")
+	echo -n "$attr" | cs
+	notify-send flib "copied $attr"
+	exit
+fi
+
+[[ -s $index ]] || build_index
+
+# preview: where it lives, whether it is already in the local store, how to
+# use it, and what else the package ships. alt-c copies the attribute
+# bash
+preview='
+	name={1} kind={2} attr={3} path={4}
+	echo "$path"
+	[[ -e $path ]] && echo "in the local store" || echo "not in the local store"
+	echo
+	echo "buildInputs = [ pkgs.$attr ];"
+	echo "nix shell nixpkgs#$attr"
+	case $kind in
+	so | a) echo "-l${name#lib}" ;;
+	pc) echo "pkg-config --cflags --libs $name" ;;
+	cmake) echo "find_package($name)" ;;
+	esac
+	echo
+	awk -F "\t" -v a="$attr" "\$3 == a { print \$2 \"\t\" \$1 }" "$FLIB_INDEX"
+	[[ $kind == pc && -e $path ]] && { echo; cat "$path"; }
+'
+
+FLIB_INDEX=$index fzf \
+	--with-shell='bash -c' \
+	--query "${1:-}" \
+	--prompt='lib> ' \
+	--delimiter='\t' \
+	--with-nth='1..3' \
+	--tiebreak=begin \
+	--preview "$preview" \
+	--bind 'alt-c:execute-silent(echo -n {3} | cs)' \
+	--bind 'enter:become(echo {3})' \
+	<"$index"

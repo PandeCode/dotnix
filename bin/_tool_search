@@ -4,6 +4,7 @@ theme=$(rofi-make-config.sh)
 
 options=(
 	"nixpkgs search"
+	"libraries"
 	"bg"
 	"factorio"
 	"clipimg"
@@ -29,6 +30,7 @@ open_browser() {
 
 case "$choice" in
 "audio") rofi-pulse.sh ;;
+"libraries") flib --rofi -theme "$theme" ;;
 "bg") rofi-bg.sh ;;
 "bluetooth") rofi-bluetooth ;;
 "wifi") rofi-wifi-menu ;;

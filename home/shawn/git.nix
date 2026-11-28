@@ -1,5 +1,6 @@
 {
   programs = {
+    git.lfs.enable = true;
     git = {
       enable = true;
       signing.format = null;

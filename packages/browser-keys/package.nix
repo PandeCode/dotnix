@@ -14,7 +14,7 @@ in
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "browser-keys";
-  version = (lib.trivial.importJSON ./extension/manifest.json).version;
+  inherit ((lib.trivial.importJSON ./extension/manifest.json)) version;
 
   src = lib.fileset.toSource {
     root = ./.;
