@@ -138,8 +138,14 @@ in
           SSH_PORT = sshPort;
           SSH_LISTEN_PORT = sshPort;
         };
-        # accounts are made with `forgejo admin user create`
-        service.DISABLE_REGISTRATION = true;
+        # accounts are made with `forgejo admin user create`. caddy names
+        # you in Remote-User, so the web pages need no login. tokens and ssh
+        # work as before
+        service = {
+          DISABLE_REGISTRATION = true;
+          ENABLE_REVERSE_PROXY_AUTHENTICATION = true;
+        };
+        security.REVERSE_PROXY_AUTHENTICATION_USER = "Remote-User";
         session.COOKIE_SECURE = true;
         # a weekly lookup for new releases; nixpkgs brings them anyway
         "cron.update_checker".ENABLED = false;
@@ -229,7 +235,10 @@ in
     systemd.timers.forgejo-dump.enable = !(backup.enable && backup.passwordFile != null);
 
     dotnix = {
-      home.sites.git = { inherit port; };
+      home.sites.git = {
+        inherit port;
+        inherit (config.dotnix) user;
+      };
       backup = {
         paths = [ config.services.forgejo.dump.backupDir ];
         before = [ "forgejo-dump" ];

@@ -264,9 +264,19 @@ in
         };
       };
 
-      # glance has the hub's default port. only you get in; the login is
-      # pam, so it is your login password
-      extraConfig = ''
+      # glance has the hub's default port. only you get in, as whoever
+      # caddy names in Remote-User
+      extraConfig = # python
+      ''
+        from jupyterhub.auth import Authenticator
+
+        class RemoteUser(Authenticator):
+            auto_login = True
+
+            async def authenticate(self, handler, data):
+                return handler.request.headers.get("Remote-User")
+
+        c.JupyterHub.authenticator_class = RemoteUser
         c.JupyterHub.hub_bind_url = "http://127.0.0.1:${toString hubPort}"
         c.ConfigurableHTTPProxy.api_url = "http://127.0.0.1:${toString proxyApiPort}"
         c.Authenticator.allowed_users = {"${user}"}
@@ -287,6 +297,6 @@ in
         "L+ ${home}/.jupyter/custom/custom.css - - - - ${css}"
       ];
 
-    dotnix.home.sites.compute = { inherit port; };
+    dotnix.home.sites.compute = { inherit port user; };
   };
 }

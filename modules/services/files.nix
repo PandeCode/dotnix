@@ -47,7 +47,14 @@ let
         # where onlyoffice fetches and saves the documents you open
         internalUrl = "http://127.0.0.1:${toString port}";
       };
-      auth.adminUsername = user;
+      auth = {
+        adminUsername = user;
+        # caddy names you in Remote-User; smb still takes the password
+        methods.proxy = {
+          enabled = true;
+          header = "Remote-User";
+        };
+      };
       frontend = {
         name = "files";
         styling = lib.attrsets.optionalAttrs (theme != null) {
@@ -229,7 +236,7 @@ in
     system.fsPackages = lib.lists.optional (cfg.views != { }) pkgs.bindfs;
 
     dotnix = {
-      home.sites.files = mkIf (cfg.passwordFile != null) { inherit port; };
+      home.sites.files = mkIf (cfg.passwordFile != null) { inherit port user; };
       # against deleting by mistake; a copy off this drive is still to come
       backup.paths = [
         cfg.folder

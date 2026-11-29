@@ -31,6 +31,8 @@ in
         # nixpkgs turns plugins on with their folder in the package, which
         # has none without withPlugins, and navidrome dies trying to make it
         Plugins.Enabled = false;
+        # caddy names you in Remote-User, its default header
+        ExtAuth.TrustedSources = "127.0.0.1/32";
       };
     };
 
@@ -40,7 +42,10 @@ in
     systemd.services.navidrome.unitConfig.RequiresMountsFor = [ cfg.musicFolder ];
 
     dotnix = {
-      home.sites.music.port = config.services.navidrome.settings.Port;
+      home.sites.music = {
+        port = config.services.navidrome.settings.Port;
+        inherit (config.dotnix) user;
+      };
       backup.paths = [ "/var/lib/navidrome" ];
     };
   };

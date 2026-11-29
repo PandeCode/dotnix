@@ -214,6 +214,9 @@ in
         LISTEN_ADDR = "127.0.0.1:${toString port}";
         BASE_URL = "https://news.${home.domain}/";
         ADMIN_PASSWORD_FILE = "/run/credentials/miniflux.service/password";
+        # caddy names you in Remote-User
+        AUTH_PROXY_HEADER = "Remote-User";
+        TRUSTED_REVERSE_PROXY_NETWORKS = "127.0.0.1/32";
       };
     };
 
@@ -237,7 +240,7 @@ in
     };
 
     dotnix = {
-      home.sites.news = { inherit port; };
+      home.sites.news = { inherit port user; };
       backup.databases = [ "miniflux" ];
     };
   };

@@ -54,6 +54,8 @@ in
         # so the files read well at files.<domain> too
         PAPERLESS_FILENAME_FORMAT = "{{ created_year }}/{{ correspondent }}/{{ title }}";
         PAPERLESS_FILENAME_FORMAT_REMOVE_NONE = true;
+        # caddy names you in Remote-User, its default header
+        PAPERLESS_ENABLE_HTTP_REMOTE_USER = true;
       };
     };
 
@@ -66,7 +68,10 @@ in
     users.users.${config.services.paperless.user}.extraGroups = [ "users" ];
 
     dotnix = {
-      home.sites.papers.port = config.services.paperless.port;
+      home.sites.papers = {
+        inherit (config.services.paperless) port;
+        inherit user;
+      };
       # the searchable copies, with their text layer
       services.files.views.papers = "${config.services.paperless.mediaDir}/documents/archive";
       backup = {

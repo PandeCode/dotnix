@@ -47,6 +47,12 @@ in
       description = "The hub's public key. With it set, this machine runs an agent.";
     };
 
+    email = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      description = "Your account's email in the hub, which signs you in on your own devices with no login.";
+    };
+
     hiddenServices = mkOption {
       type = types.listOf types.str;
       default = [ ];
@@ -74,10 +80,20 @@ in
     })
 
     (mkIf cfg.enable {
-      services.beszel.hub.enable = true;
+      services.beszel.hub = {
+        enable = true;
+        # it finds the account by the email caddy puts in Remote-User
+        environment = mkIf (cfg.email != null) {
+          TRUSTED_AUTH_HEADER = "Remote-User";
+          TRUSTED_PROXY_IPS = "127.0.0.1";
+        };
+      };
 
       dotnix = {
-        home.sites.stats.port = config.services.beszel.hub.port;
+        home.sites.stats = {
+          inherit (config.services.beszel.hub) port;
+          user = cfg.email;
+        };
         backup.paths = [ "/var/lib/private/beszel-hub" ];
       };
     })
