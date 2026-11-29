@@ -1,5 +1,7 @@
 # <name>.home.arpa for every site, over tailscale only, with certificates
-# from caddy's own CA
+# from caddy's own CA. tailscale already knows whose device sent each
+# request, so that is the login: caddy asks tailscaled and lets your devices
+# in, with no password
 {
   config,
   lib,
@@ -16,7 +18,40 @@ let
 
   ca = "${self}/keys/home-ca.crt";
 
-  protect = lib.lists.any (site: site.protect) (lib.attrsets.attrValues cfg.sites);
+  signsIn = site: site.protect || site.user != null;
+  tailscale = lib.lists.any signsIn (lib.attrsets.attrValues cfg.sites);
+  auth = config.services.tailscaleAuth;
+
+  # tailscale.nginx-auth answers 204 with the user's login for anyone on an
+  # untagged device of the tailnet, 401 or 403 for the rest:
+  # https://github.com/tailscale/tailscale/blob/main/cmd/nginx-auth/nginx-auth.go
+  # without protect a failed check doesn't stop the request, it only goes on
+  # without a user, so the app's own login, tokens and api clients still work.
+  # forward_auth drops a Tailscale-User the client sent itself on the way
+  signIn =
+    site:
+    # caddy
+    ''
+      forward_auth unix/${auth.socketPath} {
+        uri /
+        header_up Remote-Addr {remote_host}
+        header_up Remote-Port {remote_port}
+        copy_headers Tailscale-User
+    ''
+    + lib.strings.optionalString (!site.protect) ''
+      handle_response {
+        request_header -Tailscale-User
+      }
+    ''
+    + ''
+      }
+    ''
+    + lib.strings.optionalString (site.user != null) ''
+      @tailscale header Tailscale-User *
+      @stranger not header Tailscale-User *
+      request_header @stranger -Remote-User
+      request_header @tailscale Remote-User ${site.user}
+    '';
 
   # site names by the port they proxy to
   byPort = lib.lists.groupBy' (names: name: names ++ [ name ]) [ ] (
@@ -86,7 +121,19 @@ in
               description = "Checked on the status page, with an alert when it is down.";
             };
 
-            protect = mkEnableOption "asking for dotnix.user and dotnix.home.passwordFile first, for apps with no login of their own";
+            protect = mkEnableOption "letting in only your own devices, for apps with no login of their own";
+
+            user = mkOption {
+              type = types.nullOr types.str;
+              default = null;
+              example = "shawn";
+              description = ''
+                Who the app is told is signed in, in a Remote-User header,
+                when the request comes from one of your devices. For apps
+                that trust their proxy for that; anything else reaches the
+                app with no Remote-User and gets its own login.
+              '';
+            };
           };
         }
       );
@@ -118,7 +165,7 @@ in
     passwordFile = mkOption {
       type = types.nullOr types.str;
       default = null;
-      description = "The password for protected sites, read at run time, so a secret's path.";
+      description = "Your password for what tailscale can't sign you in to, like vnc, read at run time, so a secret's path.";
     };
 
     ca = mkOption {
@@ -146,12 +193,6 @@ in
             ] == 1;
           message = "dotnix.home.sites.${name} needs exactly one of port, socket, upstream and root.";
         }) cfg.sites
-        ++ [
-          {
-            assertion = protect -> cfg.passwordFile != null;
-            message = "dotnix.home.passwordFile is needed for protected sites.";
-          }
-        ]
         ++ lib.attrsets.mapAttrsToList (port: names: {
           assertion = lib.lists.length names == 1;
           message = "dotnix.home.sites ${lib.strings.concatStringsSep " and " names} share port ${port}.";
@@ -199,11 +240,7 @@ in
           lib.attrsets.nameValuePair "${name}.${cfg.domain}" {
             extraConfig = ''
               tls internal
-              ${lib.strings.optionalString site.protect ''
-                basic_auth {
-                  ${config.dotnix.user} {$HOME_PASSWORD_HASH}
-                }
-              ''}
+              ${lib.strings.optionalString (signsIn site) (signIn site)}
               ${site.extraConfig}
             ''
             + (
@@ -223,25 +260,8 @@ in
         ) cfg.sites;
       };
 
-      # caddy only checks a hash, made from the secret before it starts
-      services.caddy.environmentFile = mkIf protect "/run/caddy-password/env";
-      systemd.services.caddy-password = mkIf protect {
-        description = "Hash dotnix.home.passwordFile for caddy";
-        requiredBy = [ "caddy.service" ];
-        before = [ "caddy.service" ];
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-          RuntimeDirectory = "caddy-password";
-          RuntimeDirectoryMode = "0700";
-          LoadCredential = "password:${cfg.passwordFile}";
-        };
-        script = ''
-          # it reads one line and fails without the newline sops leaves off
-          hash=$({ cat "$CREDENTIALS_DIRECTORY/password"; echo; } | ${lib.meta.getExe config.services.caddy.package} hash-password)
-          echo "HOME_PASSWORD_HASH='$hash'" >/run/caddy-password/env
-        '';
-      };
+      services.tailscaleAuth.enable = tailscale;
+      users.users.${config.services.caddy.user}.extraGroups = mkIf tailscale [ auth.group ];
 
       # caddy's CA: losing its key means trusting a new one everywhere
       dotnix.backup.paths = [ "/var/lib/caddy" ];

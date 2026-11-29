@@ -1,8 +1,8 @@
 # agda.<domain>: let's play agda, agda exercises with emacs in the browser.
 # upstream's own nixos container: nginx for the pages and ttyd giving each
 # exercise an emacs in a bubblewrap sandbox with no network. emacs can run
-# shell commands, so the page is a (sandboxed) shell and stays behind the
-# password
+# shell commands, so the page is a (sandboxed) shell and only your own
+# devices get in
 {
   config,
   lib,

@@ -1,6 +1,6 @@
 # code.<domain>: vscodium in the browser, as you, on this machine's files.
-# it listens on a socket only you and caddy can reach, behind the same
-# password as the other protected sites. no telemetry and no ai chat
+# it listens on a socket only you and caddy can reach, and caddy lets in only
+# your own devices. no telemetry and no ai chat
 {
   config,
   lib,
@@ -16,8 +16,14 @@ let
   cfg = config.dotnix.services.code;
 
   home = config.users.users.${user}.home;
-  dir = "/run/codium-server";
-  socket = "${dir}/socket";
+  inherit
+    (import ./caddy-socket.nix {
+      inherit lib pkgs;
+      inherit (config.services.caddy) group;
+    } "codium-server")
+    socket
+    serviceConfig
+    ;
 
   c = theme.colors;
 
@@ -109,28 +115,15 @@ in
   options.dotnix.services.code.enable =
     lib.options.mkEnableOption "vscodium in the browser, at code.<domain>";
 
-  # it is a shell as you, so without a password it doesn't run at all
-  config = lib.modules.mkIf (cfg.enable && config.dotnix.home.passwordFile != null) {
+  config = lib.modules.mkIf cfg.enable {
     systemd.services.codium-server = {
       description = "VSCodium in the browser";
       wantedBy = [ "multi-user.target" ];
       after = [ "network.target" ];
-      serviceConfig = {
+      serviceConfig = serviceConfig // {
         User = user;
         WorkingDirectory = "~";
         Restart = "on-failure";
-        # systemd makes the folder fresh on every start and drops it on stop,
-        # so an old socket can't be left behind for the server to trip on
-        RuntimeDirectory = "codium-server";
-        RuntimeDirectoryMode = "0750";
-        ExecStartPre = "${lib.meta.getExe' pkgs.coreutils "rm"} -f ${socket}";
-        # as root (+): hand the folder and the socket to caddy's group, the
-        # socket comes out as you with group users, and caddy writes to it
-        ExecStartPost = "+${pkgs.writeShellScript "codium-server-socket" ''
-          while [ ! -S ${socket} ]; do sleep 0.2; done
-          chgrp ${config.services.caddy.group} ${dir} ${socket}
-          chmod 0660 ${socket}
-        ''}";
         # through a login shell, so its terminals get the path an ssh login
         # gets, like term.<domain>
         ExecStart = utils.escapeSystemdExecArgs [

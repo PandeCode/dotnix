@@ -138,9 +138,12 @@ in
                         // lib.attrsets.optionalAttrs (site.upstream != null) {
                           check-url = "http://${site.upstream}";
                         }
-                        # caddy asking for the password means it is up
+                        # caddy turning this machine away means it is up
                         // lib.attrsets.optionalAttrs site.protect {
-                          alt-status-codes = [ 401 ];
+                          alt-status-codes = [
+                            401
+                            403
+                          ];
                         }
                       ) (lib.attrsets.filterAttrs (_: site: site.listed) home.sites);
                     }

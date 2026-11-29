@@ -1,6 +1,7 @@
 # term.<domain>: ttyd, a shell on this machine in the browser. every tab
 # joins one tmux session, so what runs there keeps running when the tab
-# closes. yt-dlp saves into the shared folder
+# closes. it listens on a socket only you and caddy can reach, and caddy lets
+# in only your own devices. yt-dlp saves into the shared folder
 {
   config,
   lib,
@@ -15,7 +16,14 @@ let
   cfg = config.dotnix.services.term;
   files = config.dotnix.services.files;
 
-  port = 8091;
+  inherit
+    (import ./caddy-socket.nix {
+      inherit lib pkgs;
+      inherit (config.services.caddy) group;
+    } "ttyd")
+    socket
+    serviceConfig
+    ;
   videos = "${files.folder}/videos";
 
   c = theme.colors;
@@ -25,16 +33,10 @@ in
   options.dotnix.services.term.enable =
     lib.options.mkEnableOption "ttyd, a shell in the browser at term.<domain>";
 
-  # a shell as you, so without a password it doesn't run at all
-  config = lib.modules.mkIf (cfg.enable && config.dotnix.home.passwordFile != null) {
+  config = lib.modules.mkIf cfg.enable {
     services.ttyd = {
       enable = true;
-      inherit user port;
-      interface = "lo";
-      # the same login caddy asks for, so the browser sends it on, and
-      # nothing else on this machine gets in without it
-      username = user;
-      inherit (config.dotnix.home) passwordFile;
+      inherit user socket;
       writeable = true;
       checkOrigin = true;
       # through a login shell, for the same path an ssh login gets. the
@@ -72,7 +74,9 @@ in
         };
       };
     };
-    systemd.services.ttyd.serviceConfig.WorkingDirectory = "~";
+    systemd.services.ttyd.serviceConfig = serviceConfig // {
+      WorkingDirectory = "~";
+    };
 
     environment.systemPackages = [ pkgs.yt-dlp ];
     # plain `yt-dlp <url>` lands where files.<domain> and smb show it
@@ -82,8 +86,8 @@ in
     systemd.tmpfiles.rules = lib.lists.optional files.enable "d ${videos} 0750 ${user} users -";
 
     dotnix.home.sites.term = {
-      inherit port;
-      # it is a shell as you, so it never opens without the password
+      inherit socket;
+      # it is a shell as you
       protect = true;
     };
   };
