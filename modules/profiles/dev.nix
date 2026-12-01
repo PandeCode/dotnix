@@ -23,9 +23,6 @@ in
 
     users.users.${config.dotnix.user}.extraGroups = [ "docker" ];
 
-    # FPGA boards, TI launchpads, arduinos
-    services.udev.extraRules = builtins.readFile ../../config/udev/60-boards.rules;
-
     # binaries built for other distros, and pip or npm packages that ship them
     programs.nix-ld = {
       enable = true;

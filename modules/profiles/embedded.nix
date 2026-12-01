@@ -17,14 +17,20 @@ in
     lib.options.mkEnableOption "st-link probes, serial ports and logic analyzers";
 
   config = lib.modules.mkIf cfg.enable {
-    services.udev.packages = with pkgs; [
-      # keep-sorted start
-      # 61-libsigrok-plugdev.rules hands analyzers to plugdev
-      libsigrok
-      # st-link v1 to v3, nucleo boards included
-      stlink
-      # keep-sorted end
-    ];
+    # FPGA boards, TI launchpads, arduinos
+    services.udev = {
+      extraRules = builtins.readFile ../../config/udev/60-boards.rules;
+      packages = with pkgs; [
+        # keep-sorted start
+        # 61-libsigrok-plugdev.rules hands analyzers to plugdev
+        libsigrok
+        # rp
+        picotool
+        # st-link v1 to v3, nucleo boards included
+        stlink
+        # keep-sorted end
+      ];
+    };
 
     users.groups.plugdev = { };
 
