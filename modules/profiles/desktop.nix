@@ -206,5 +206,26 @@ in
         vulkan-tools
       ];
     })
+
+    # chromium searches firefly's searxng like librewolf does
+    # (home/shawn/browsers.nix). home-manager has no policies, these land in
+    # /etc/chromium, which ungoogled-chromium reads too
+    (mkIf (!cfg.minimal && config.dotnix.home.ca != null) {
+      programs.chromium =
+        let
+          search = "https://search.${config.dotnix.home.domain}";
+        in
+        {
+          enable = true;
+          defaultSearchProviderEnabled = true;
+          defaultSearchProviderSearchURL = "${search}/search?q={searchTerms}";
+          defaultSearchProviderSuggestURL = "${search}/autocompleter?q={searchTerms}";
+          extraOpts = {
+            DefaultSearchProviderName = "SearXNG";
+            DefaultSearchProviderKeyword = "@s";
+            DefaultSearchProviderIconURL = "${search}/favicon.ico";
+          };
+        };
+    })
   ]);
 }
