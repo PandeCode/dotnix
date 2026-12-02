@@ -221,11 +221,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795674714,
-        "narHash": "sha256-LCPv5LpQLJAYuCq3NLIPvNFL7qhjtZXYIMmGVdiRzqo=",
+        "lastModified": 1796193768,
+        "narHash": "sha256-m27DM5Pxetrsmh93e7/GcPKtZ7Pp4ZRr+YfdWTj0o8U=",
         "owner": "PandeCode",
         "repo": "hermes",
-        "rev": "352d357a405f5060adfca14c79893775e95d643e",
+        "rev": "0483833c0336adb6613e8ff8678203ec5314d5a4",
         "type": "github"
       },
       "original": {
@@ -395,11 +395,11 @@
         "zig-overlay": "zig-overlay"
       },
       "locked": {
-        "lastModified": 1795888530,
-        "narHash": "sha256-uUzQgxyh0GZHgBflWZKaZpxc1UxWHPTuFeC2oMhs2cY=",
+        "lastModified": 1796193765,
+        "narHash": "sha256-K6MaESw9UuvsDlXJUoHGnq0xKoAF7BovQMFH6YEUfmo=",
         "owner": "PandeCode",
         "repo": "nixbuilds",
-        "rev": "1dce108086c64cf2a6596fc479c428d5468cfc4a",
+        "rev": "d6ea4eb8cf22e1c69e785e3b434fc622be812603",
         "type": "github"
       },
       "original": {
