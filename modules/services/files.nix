@@ -17,6 +17,7 @@ let
   office = config.dotnix.services.office;
 
   port = 8083;
+  share = "files";
   state = "/var/lib/filebrowser-quantum";
   inherit (config.dotnix.home) theme domain;
 
@@ -193,7 +194,7 @@ in
           # behind the firewall too, in case a port is ever opened wider
           "hosts allow" = "100.64.0.0/10 fd7a:115c:a1e0::/48 127.0.0.1 ::1";
         };
-        files = {
+        ${share} = {
           path = cfg.folder;
           "valid users" = user;
           "read only" = "no";
@@ -237,6 +238,10 @@ in
 
     dotnix = {
       home.sites.files = mkIf (cfg.passwordFile != null) { inherit port user; };
+      services.dashboard.links."Shared folder" = {
+        url = "smb://files.${domain}/${share}";
+        description = "Opens it in Files, Finder or the file manager, as ${user} with the smb password";
+      };
       # against deleting by mistake; a copy off this drive is still to come
       backup.paths = [
         cfg.folder

@@ -1,8 +1,14 @@
-# home.<domain>: the weather, this machine's load, an up/down light for every
-# site, news and new releases of what it runs. status.<domain>:
+# home.<domain>: the weather, this machine's load, links that open the
+# services in their apps, addresses to copy into apps, an up/down light for
+# every site, news and new releases of what it runs. status.<domain>:
 # gatus checking each site end to end, name, certificate and all, and
 # telling ntfy when one goes down
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   inherit (config.dotnix) home;
@@ -16,6 +22,49 @@ let
   url = name: "https://${name}.${home.domain}";
 
   ntfy = config.dotnix.services.ntfy.enable;
+
+  # the copy box is made at start, since some addresses end in a key that
+  # only exists at run time
+  copyBox = "/run/dashboard-copy/box.html";
+  keyFiles = lib.lists.unique (
+    lib.lists.filter (f: f != null) (lib.attrsets.mapAttrsToList (_: item: item.keyFile) cfg.copy)
+  );
+  makeCopyBox = pkgs.writeShellApplication {
+    name = "dashboard-copy";
+    runtimeInputs = [ pkgs.gnused ];
+    text =
+      # bash
+      ''
+        key() {
+          if [ -s "$1" ]; then
+            sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g' "$1" | tr -d '\n'
+          else
+            printf '&lt;made on its first start&gt;'
+          fi
+        }
+
+        {
+          # html
+          printf '%s' '<div class="widget"><div class="widget-header"><h2 class="uppercase">Copy into an app</h2></div><div class="widget-content"><ul class="list list-gap-14">'
+          ${lib.strings.concatLines (
+            lib.attrsets.mapAttrsToList (title: item: ''
+              # html
+              printf '%s' '<li><div class="size-h4 color-highlight">${lib.strings.escapeXML title}</div><div class="flex items-center gap-10"><code class="break-all" style="user-select: all; -webkit-user-select: all">${lib.strings.escapeXML item.text}'
+              ${lib.strings.optionalString (
+                item.keyFile != null
+              ) "key ${lib.strings.escapeShellArg item.keyFile}"}
+              # html
+              printf '%s' '</code><button class="color-primary" style="background: none; border: 0; cursor: pointer" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent); this.textContent = &quot;copied&quot;">copy</button></div>${
+                lib.strings.optionalString (
+                  item.description != ""
+                ) "<div>${lib.strings.escapeXML item.description}</div>"
+              }</li>'
+            '') cfg.copy
+          )}
+          printf '%s' '</ul></div></div>'
+        } >${copyBox}
+      '';
+  };
 
   # where each service announces its releases
   repos = {
@@ -56,6 +105,46 @@ in
       type = lib.types.listOf lib.types.str;
       default = [ ];
       description = "RSS and Atom feeds to show.";
+    };
+
+    links = lib.options.mkOption {
+      type = lib.types.attrsOf (
+        lib.types.submodule {
+          options = {
+            url = lib.options.mkOption { type = lib.types.str; };
+            description = lib.options.mkOption {
+              type = lib.types.str;
+              default = "";
+            };
+          };
+        }
+      );
+      default = { };
+      description = "Links by title that open an app rather than a page, such as an smb share. Services add their own.";
+    };
+
+    copy = lib.options.mkOption {
+      type = lib.types.attrsOf (
+        lib.types.submodule {
+          options = {
+            text = lib.options.mkOption {
+              type = lib.types.str;
+              description = "What to copy, or its start when keyFile holds the rest.";
+            };
+            keyFile = lib.options.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              description = "A file read at run time that goes on the end of text, for an address with a key in it.";
+            };
+            description = lib.options.mkOption {
+              type = lib.types.str;
+              default = "";
+            };
+          };
+        }
+      );
+      default = { };
+      description = "Addresses by title to copy into an app, such as a catalog address. Services add their own.";
     };
 
     releases = lib.options.mkOption {
@@ -109,7 +198,25 @@ in
                         }
                       ];
                     }
-                  ];
+                  ]
+                  ++ lib.lists.optional (cfg.links != { }) {
+                    type = "bookmarks";
+                    title = "Open in an app";
+                    # the app opens, so a new tab would only be left empty
+                    groups = [
+                      {
+                        same-tab = true;
+                        links = lib.attrsets.mapAttrsToList (title: link: {
+                          inherit title;
+                          inherit (link) url description;
+                        }) cfg.links;
+                      }
+                    ];
+                  }
+                  ++ lib.lists.optional (cfg.copy != { }) {
+                    type = "html";
+                    source._secret = copyBox;
+                  };
               }
               {
                 size = "full";
@@ -243,9 +350,43 @@ in
       };
     };
 
+    systemd.services.dashboard-copy = lib.modules.mkIf (cfg.copy != { }) {
+      description = "Make the start page's copy box";
+      requiredBy = [ "glance.service" ];
+      before = [ "glance.service" ];
+      partOf = [ "glance.service" ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        RuntimeDirectory = "dashboard-copy";
+        RuntimeDirectoryMode = "0700";
+        UMask = "0077";
+        ExecStart = lib.meta.getExe makeCopyBox;
+      };
+    };
+
+    # a key that changes, or is made after boot, reaches the page without a
+    # reboot
+    systemd.paths.dashboard-copy = lib.modules.mkIf (keyFiles != [ ]) {
+      wantedBy = [ "multi-user.target" ];
+      pathConfig = {
+        PathChanged = keyFiles;
+        Unit = "dashboard-copy-reload.service";
+      };
+    };
+    systemd.services.dashboard-copy-reload = lib.modules.mkIf (keyFiles != [ ]) {
+      description = "Remake the start page's copy box";
+      serviceConfig.Type = "oneshot";
+      script = "systemctl try-restart glance.service";
+    };
+
     dotnix = {
       home.sites = {
-        home.port = glancePort;
+        home = {
+          port = glancePort;
+          # the copy box can hold keys, so only your own devices
+          protect = cfg.copy != { };
+        };
         status.port = gatusPort;
       };
       backup.paths = [ "/var/lib/private/gatus" ];

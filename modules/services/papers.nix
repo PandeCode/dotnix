@@ -68,6 +68,10 @@ in
     users.users.${config.services.paperless.user}.extraGroups = [ "users" ];
 
     dotnix = {
+      services.dashboard.copy."Paperless in KOReader" = {
+        text = "https://papers.${config.dotnix.home.domain}";
+        description = "Server for the Paperless plugin, with a token from My Profile";
+      };
       home.sites.papers = {
         inherit (config.services.paperless) port;
         inherit user;

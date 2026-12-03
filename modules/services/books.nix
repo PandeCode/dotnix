@@ -19,6 +19,8 @@ let
   port = 8087;
   url = "https://books.${config.dotnix.home.domain}";
   token = "${kavita.dataDir}/token-key";
+  # your opds key, which kavita's koreader sync takes too
+  opdsKey = "${kavita.dataDir}/opds-key";
 
   # its themes put their variables on a class it gives the body
   css = pkgs.writeText "dotnix.css" ''
@@ -161,6 +163,11 @@ let
         exit 0
       fi
       bearer="Authorization: Bearer $(jq -r .token <<<"$auth")"
+      # for the start page; written only when it changes, since a new one
+      # restarts the page
+      if key=$(jq -er '.apiKey | strings' <<<"$auth") && [ "$key" != "$(cat ${opdsKey} 2>/dev/null)" ]; then
+        (umask 077 && printf '%s' "$key" >${opdsKey})
+      fi
       get() { curl -sf -H "$bearer" "$api/$1"; }
       post() { curl -sf -H "$bearer" -H 'Content-Type: application/json' -d "$2" "$api/$1" >/dev/null; }
 
@@ -258,6 +265,18 @@ in
 
     dotnix = {
       home.sites.books = { inherit port; };
+      services.dashboard.copy = {
+        "KOReader catalog" = {
+          text = "${url}/api/opds/";
+          keyFile = opdsKey;
+          description = "OPDS catalog: user ${user}, any password";
+        };
+        "KOReader progress sync" = {
+          text = "${url}/api/koreader/";
+          keyFile = opdsKey;
+          description = "Custom sync server: user ${user}, the password is the end of the address";
+        };
+      };
       backup.paths = [ "${kavita.dataDir}/config" ];
     };
   };
