@@ -3,7 +3,6 @@
   lib,
   osConfig,
   pkgs,
-  self,
   ...
 }:
 
@@ -33,40 +32,18 @@ let
   # starts hermes for the firenvim extension
   firenvimHost = lib.lists.optional osConfig.programs.hermes.enable osConfig.programs.hermes.firenvimHost;
 
-  # alt+d closes the tab, from an extension of mine
-  browserKeys = self.packages.${pkgs.stdenv.hostPlatform.system}.browser-keys;
-
   firenvim = command: key: {
     inherit command key;
     firefox = "firenvim@lacamb.re";
     chromium = "egpjdkipkomnmjhjmdamaniclmdlobbo";
   };
 
-  # extension shortcuts on keys the browsers keep for themselves. firenvim
-  # gets the ones nvim needs, and outside a firenvim frame they do what the
-  # browser would have done
-  shortcuts = [
-    (firenvim "send_C-n" "Ctrl+N")
-    (firenvim "send_C-t" "Ctrl+T")
-    (firenvim "send_C-w" "Ctrl+W")
-    (firenvim "send_CS-n" "Ctrl+Shift+N")
-    (firenvim "send_CS-t" "Ctrl+Shift+T")
-    (firenvim "send_CS-w" "Ctrl+Shift+W")
-    # alt+d used to focus the address bar, ctrl+l still does
-    {
-      command = "close-tab";
-      key = "Alt+D";
-      firefox = browserKeys.firefoxId;
-      chromium = browserKeys.chromiumId;
-    }
-  ];
-
   # extension shortcuts live in profile state that the browser rewrites, so
   # they are merged in on each switch while the browser is closed (its lock is
   # gone), and the file is only replaced when something changed
   setShortcuts = pkgs.writeShellScript "set-shortcuts" ''
     jq=${lib.meta.getExe pkgs.jq}
-    shortcuts='${builtins.toJSON shortcuts}'
+    shortcuts='${builtins.toJSON config.dotnix.browsers.shortcuts}'
 
     # merge FILE LOCK FILTER: run the jq filter over FILE unless LOCK exists.
     # it only warns, so a browser's state never stops a switch
@@ -122,6 +99,17 @@ let
 in
 
 lib.modules.mkIf osConfig.dotnix.profiles.desktop.enable {
+  # firenvim gets the keys nvim needs, and outside a firenvim frame they do
+  # what the browser would have done
+  dotnix.browsers.shortcuts = [
+    (firenvim "send_C-n" "Ctrl+N")
+    (firenvim "send_C-t" "Ctrl+T")
+    (firenvim "send_C-w" "Ctrl+W")
+    (firenvim "send_CS-n" "Ctrl+Shift+N")
+    (firenvim "send_CS-t" "Ctrl+Shift+T")
+    (firenvim "send_CS-w" "Ctrl+Shift+W")
+  ];
+
   home = {
     packages = [ browser ];
     sessionVariables.BROWSER = lib.meta.getExe browser;
@@ -136,13 +124,7 @@ lib.modules.mkIf osConfig.dotnix.profiles.desktop.enable {
       package = pkgs.ungoogled-chromium;
       dictionaries = [ pkgs.hunspellDictsChromium.en_US ];
       # pinned in nixbuilds, which keeps them up to date
-      extensions = pkgs.chromium-extensions.extensions ++ [
-        {
-          id = browserKeys.chromiumId;
-          crxPath = browserKeys.crx;
-          inherit (browserKeys) version;
-        }
-      ];
+      extensions = pkgs.chromium-extensions.extensions;
       nativeMessagingHosts = firenvimHost;
     };
 
@@ -150,12 +132,8 @@ lib.modules.mkIf osConfig.dotnix.profiles.desktop.enable {
       enable = true;
       nativeMessagingHosts = [ pkgs.firefoxpwa ] ++ firenvimHost;
 
-      profiles.main.settings = {
-        # browser-keys is mine and not signed by mozilla
-        "xpinstall.signatures.required" = false;
-      }
       # syncs through firefly instead of mozilla's servers
-      // lib.attrsets.optionalAttrs home {
+      profiles.main.settings = lib.attrsets.optionalAttrs home {
         "identity.fxaccounts.enabled" = true;
         "identity.sync.tokenserver.uri" = "https://firefox.${domain}/1.0/sync/1.5";
       };
@@ -247,12 +225,6 @@ lib.modules.mkIf osConfig.dotnix.profiles.desktop.enable {
               "sponsorBlocker@ajay.app" = "sponsorblock";
               "uBlock0@raymondhill.net" = "ublock-origin";
             }
-          // {
-            ${browserKeys.firefoxId} = {
-              install_url = "file://${browserKeys.xpi}";
-              installation_mode = "force_installed";
-            };
-          }
           // lib.attrsets.optionalAttrs home {
             # saves the page to read.<domain>
             "readeck@readeck.com" = "readeck";

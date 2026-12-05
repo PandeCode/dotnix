@@ -20,6 +20,9 @@ options=(
 	"kill"
 )
 
+# only where browser-tabs is installed
+command -v browser-tabs >/dev/null && options=("tabs" "${options[@]}")
+
 choice=$(printf "%s\n" "${options[@]}" | rofi -dmenu -p "Choose an action" -theme "$theme")
 
 [ -z "$choice" ] && exit 1
@@ -29,6 +32,7 @@ open_browser() {
 }
 
 case "$choice" in
+"tabs") browser-tabs ;;
 "audio") rofi-pulse.sh ;;
 "libraries") flib --rofi -theme "$theme" ;;
 "bg") rofi-bg.sh ;;
