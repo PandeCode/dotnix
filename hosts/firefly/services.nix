@@ -1,5 +1,5 @@
 # what firefly serves; its address and passwords are private
-{ config, ... }:
+{ config, lib, ... }:
 
 let
   feeds = import ../../home/shawn/feeds.nix;
@@ -20,6 +20,27 @@ in
       dashboard = {
         enable = true;
         feeds = map (feed: feed.url) feeds;
+        # the README's new machine commands, to copy from any device
+        copy =
+          lib.attrsets.mapAttrs
+            (_: text: {
+              group = "Commands";
+              inherit text;
+            })
+            {
+              "Install Nix" = "curl -sSf -L https://install.lix.systems/lix | sh -s -- install";
+              "Try my editor" =
+                "nix run github:pandecode/hermes --extra-experimental-features 'nix-command flakes' --accept-flake-config";
+              "Try my scripts" =
+                "nix shell github:pandecode/dotnix#scripts --extra-experimental-features 'nix-command flakes'";
+              "Get my tmux config" =
+                "curl -fsSL https://raw.githubusercontent.com/pandecode/dotnix/main/config/tmux/.tmux.conf -o ~/.tmux.conf";
+              "Join the tailnet" = "curl -fsSL https://tailscale.com/install.sh | sh && sudo tailscale up";
+              "Trust the home CA on debian or ubuntu" =
+                "curl -fsSL https://raw.githubusercontent.com/pandecode/dotnix/main/keys/home-ca.crt | sudo tee /usr/local/share/ca-certificates/home-ca.crt >/dev/null && sudo update-ca-certificates";
+              "Trust the home CA on fedora or arch" =
+                "curl -fsSL https://raw.githubusercontent.com/pandecode/dotnix/main/keys/home-ca.crt -o /tmp/home-ca.crt && sudo trust anchor --store /tmp/home-ca.crt";
+            };
       };
       dav.enable = true;
       draw.enable = true;
