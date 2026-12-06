@@ -221,11 +221,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796193768,
-        "narHash": "sha256-m27DM5Pxetrsmh93e7/GcPKtZ7Pp4ZRr+YfdWTj0o8U=",
+        "lastModified": 1796595819,
+        "narHash": "sha256-VT+obqEI7v+XDgg0JWP4aFb0hAVlH/IXy+BxdO6xgHI=",
         "owner": "PandeCode",
         "repo": "hermes",
-        "rev": "0483833c0336adb6613e8ff8678203ec5314d5a4",
+        "rev": "eca7136e4b4e73754e52cb9cd1c7f56555772a73",
         "type": "github"
       },
       "original": {
