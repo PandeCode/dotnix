@@ -19,6 +19,7 @@ let
   # the public half of the signing key, made with
   # `nix-store --generate-binary-cache-key cache.<domain>-1 secret public`
   key = "${self}/keys/nix-cache";
+  publicKey = lib.strings.trim (builtins.readFile key);
 in
 
 {
@@ -40,7 +41,24 @@ in
         settings.bind = "127.0.0.1:${toString port}";
       };
 
-      dotnix.home.sites.cache = { inherit port; };
+      dotnix = {
+        home.sites.cache = { inherit port; };
+        services.dashboard.copy = mkIf (builtins.pathExists key) {
+          "Cache key" = {
+            group = "Keys";
+            file = key;
+            description = "Public key the cache signs with";
+          };
+          "Cache in nix.conf" = {
+            group = "Snippets";
+            text = ''
+              extra-substituters = https://cache.${config.dotnix.home.domain}
+              extra-trusted-public-keys = ${publicKey}
+              connect-timeout = 5'';
+            description = "For /etc/nix/nix.conf on a machine without dotnix";
+          };
+        };
+      };
     })
 
     # every other machine that trusts the home CA uses it
@@ -48,7 +66,7 @@ in
       dotnix.nix.caches = [
         {
           url = "https://cache.${config.dotnix.home.domain}";
-          key = lib.strings.trim (builtins.readFile key);
+          key = publicKey;
         }
       ];
 

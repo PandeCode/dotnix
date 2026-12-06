@@ -179,6 +179,11 @@ in
   config = mkMerge [
     (mkIf (cfg.ca != null) {
       security.pki.certificateFiles = [ cfg.ca ];
+      dotnix.services.dashboard.copy."Home CA" = {
+        group = "Keys";
+        file = cfg.ca;
+        description = "Trust it on a new device to open *.${cfg.domain} without warnings";
+      };
     })
 
     (mkIf cfg.enable {

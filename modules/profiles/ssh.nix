@@ -13,15 +13,14 @@ let
 
   dir = "${self}/keys";
 
-  keys =
+  names =
     if builtins.pathExists dir then
-      map (name: "${dir}/${name}") (
-        attrNames (
-          filterAttrs (name: type: type == "regular" && hasSuffix ".pub" name) (builtins.readDir dir)
-        )
+      attrNames (
+        filterAttrs (name: type: type == "regular" && hasSuffix ".pub" name) (builtins.readDir dir)
       )
     else
       [ ];
+  keys = map (name: "${dir}/${name}") names;
 in
 
 {
@@ -40,6 +39,17 @@ in
     };
 
     users.users.${config.dotnix.user}.openssh.authorizedKeys.keyFiles = keys;
+
+    dotnix.services.dashboard.copy = lib.attrsets.listToAttrs (
+      map (name: {
+        name = "SSH key ${lib.strings.removeSuffix ".pub" name}";
+        value = {
+          group = "Keys";
+          file = "${dir}/${name}";
+          description = "May log in to ${config.networking.hostName} as ${config.dotnix.user}";
+        };
+      }) names
+    );
 
     assertions = [
       {

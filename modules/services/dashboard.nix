@@ -1,8 +1,8 @@
 # home.<domain>: the weather, this machine's load, links that open the
-# services in their apps, addresses to copy into apps, an up/down light for
-# every site, news and new releases of what it runs. status.<domain>:
-# gatus checking each site end to end, name, certificate and all, and
-# telling ntfy when one goes down
+# services in their apps, addresses, keys and commands to copy or download,
+# an up/down light for every site, news and new releases of what it runs.
+# status.<domain>: gatus checking each site end to end, name, certificate and
+# all, and telling ntfy when one goes down
 {
   config,
   lib,
@@ -23,12 +23,53 @@ let
 
   ntfy = config.dotnix.services.ntfy.enable;
 
-  # the copy box is made at start, since some addresses end in a key that
+  # the copy boxes are made at start, since some addresses end in a key that
   # only exists at run time
   copyBox = "/run/dashboard-copy/box.html";
   keyFiles = lib.lists.unique (
     lib.lists.filter (f: f != null) (lib.attrsets.mapAttrsToList (_: item: item.keyFile) cfg.copy)
   );
+  groups = lib.lists.groupBy (title: cfg.copy.${title}.group) (lib.attrsets.attrNames cfg.copy);
+
+  # served by glance at /assets/<name>
+  files = lib.attrsets.filterAttrs (_: item: item.file != null) cfg.copy;
+  fileName = item: builtins.unsafeDiscardStringContext (baseNameOf item.file);
+  assets = pkgs.linkFarm "dashboard-files" (
+    lib.attrsets.mapAttrsToList (_: item: {
+      name = fileName item;
+      path = item.file;
+    }) files
+  );
+
+  copyItem =
+    title:
+    let
+      item = cfg.copy.${title};
+    in
+    ''
+      # html
+      printf '%s' '<li><div class="size-h4 color-highlight">${lib.strings.escapeXML title}</div><div class="flex items-center gap-10"><code class="flex-1 min-width-0 break-all" style="white-space: pre-wrap; max-height: 8em; overflow: auto; user-select: all; -webkit-user-select: all">${lib.strings.escapeXML item.text}'
+      ${lib.strings.optionalString (
+        item.keyFile != null
+      ) "key ${lib.strings.escapeShellArg item.keyFile}"}
+      # html
+      printf '%s' '</code><button class="color-primary" style="background: none; border: 0; cursor: pointer" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent); this.textContent = &quot;copied&quot;">copy</button>${
+        lib.strings.optionalString (item.file != null)
+          "<a class=\"color-primary\" href=\"/assets/${lib.strings.escapeXML (fileName item)}\" download>download</a>"
+      }</div>${
+        lib.strings.optionalString (
+          item.description != ""
+        ) "<div>${lib.strings.escapeXML item.description}</div>"
+      }</li>'
+    '';
+
+  copyGroup = group: titles: ''
+    # html
+    printf '%s' '<div class="widget"><div class="widget-header"><h2 class="uppercase">${lib.strings.escapeXML group}</h2></div><div class="widget-content"><ul class="list list-gap-14">'
+    ${lib.strings.concatMapStrings copyItem titles}
+    printf '%s' '</ul></div></div>'
+  '';
+
   makeCopyBox = pkgs.writeShellApplication {
     name = "dashboard-copy";
     runtimeInputs = [ pkgs.gnused ];
@@ -44,24 +85,7 @@ let
         }
 
         {
-          # html
-          printf '%s' '<div class="widget"><div class="widget-header"><h2 class="uppercase">Copy into an app</h2></div><div class="widget-content"><ul class="list list-gap-14">'
-          ${lib.strings.concatLines (
-            lib.attrsets.mapAttrsToList (title: item: ''
-              # html
-              printf '%s' '<li><div class="size-h4 color-highlight">${lib.strings.escapeXML title}</div><div class="flex items-center gap-10"><code class="break-all" style="user-select: all; -webkit-user-select: all">${lib.strings.escapeXML item.text}'
-              ${lib.strings.optionalString (
-                item.keyFile != null
-              ) "key ${lib.strings.escapeShellArg item.keyFile}"}
-              # html
-              printf '%s' '</code><button class="color-primary" style="background: none; border: 0; cursor: pointer" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent); this.textContent = &quot;copied&quot;">copy</button></div>${
-                lib.strings.optionalString (
-                  item.description != ""
-                ) "<div>${lib.strings.escapeXML item.description}</div>"
-              }</li>'
-            '') cfg.copy
-          )}
-          printf '%s' '</ul></div></div>'
+          ${lib.strings.concatStrings (lib.attrsets.mapAttrsToList copyGroup groups)}
         } >${copyBox}
       '';
   };
@@ -125,26 +149,44 @@ in
 
     copy = lib.options.mkOption {
       type = lib.types.attrsOf (
-        lib.types.submodule {
-          options = {
-            text = lib.options.mkOption {
-              type = lib.types.str;
-              description = "What to copy, or its start when keyFile holds the rest.";
+        lib.types.submodule (
+          { config, ... }:
+          {
+            options = {
+              group = lib.options.mkOption {
+                type = lib.types.str;
+                default = "Copy into an app";
+                example = "Commands";
+                description = "The box it goes in, one box per group.";
+              };
+              file = lib.options.mkOption {
+                type = lib.types.nullOr lib.types.path;
+                default = null;
+                description = "A public file, such as a key, to download from /assets/<its name>. text defaults to what it holds.";
+              };
+              text = lib.options.mkOption {
+                type = lib.types.str;
+                defaultText = lib.literalMD "what file holds, when it is set";
+                description = "What to copy, or its start when keyFile holds the rest.";
+              };
+              keyFile = lib.options.mkOption {
+                type = lib.types.nullOr lib.types.str;
+                default = null;
+                description = "A file read at run time that goes on the end of text, for an address with a key in it.";
+              };
+              description = lib.options.mkOption {
+                type = lib.types.str;
+                default = "";
+              };
             };
-            keyFile = lib.options.mkOption {
-              type = lib.types.nullOr lib.types.str;
-              default = null;
-              description = "A file read at run time that goes on the end of text, for an address with a key in it.";
-            };
-            description = lib.options.mkOption {
-              type = lib.types.str;
-              default = "";
-            };
-          };
-        }
+            config.text = lib.modules.mkIf (config.file != null) (
+              lib.modules.mkDefault (lib.strings.trim (builtins.readFile config.file))
+            );
+          }
+        )
       );
       default = { };
-      description = "Addresses by title to copy into an app, such as a catalog address. Services add their own.";
+      description = "Text by title to copy, such as a catalog address, a public key or a command. Services add their own.";
     };
 
     releases = lib.options.mkOption {
@@ -163,10 +205,18 @@ in
   };
 
   config = lib.modules.mkIf cfg.enable {
+    assertions = lib.attrsets.mapAttrsToList (name: titles: {
+      assertion = lib.lists.length titles == 1;
+      message = "dotnix.services.dashboard.copy ${lib.strings.concatStringsSep " and " titles} share the file name ${name}.";
+    }) (lib.lists.groupBy (title: fileName files.${title}) (lib.attrsets.attrNames files));
+
     services.glance = {
       enable = true;
       settings = {
-        server.port = glancePort;
+        server = {
+          port = glancePort;
+          assets-path = lib.modules.mkIf (files != { }) assets;
+        };
         # stylix sets the colors; the accent and the font come from here
         theme.primary-color = lib.modules.mkIf (theme != null) (
           lib.modules.mkForce (lib.strings.replaceStrings [ "%" ] [ "" ] theme.hsl.base0D)
@@ -212,10 +262,6 @@ in
                         }) cfg.links;
                       }
                     ];
-                  }
-                  ++ lib.lists.optional (cfg.copy != { }) {
-                    type = "html";
-                    source._secret = copyBox;
                   };
               }
               {
@@ -255,6 +301,10 @@ in
                       ) (lib.attrsets.filterAttrs (_: site: site.listed) home.sites);
                     }
                   ]
+                  ++ lib.lists.optional (cfg.copy != { }) {
+                    type = "html";
+                    source._secret = copyBox;
+                  }
                   ++ lib.lists.optional (cfg.feeds != [ ]) {
                     type = "rss";
                     title = "News";
