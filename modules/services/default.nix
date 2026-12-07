@@ -16,7 +16,6 @@
     ./config.nix
     ./dashboard.nix
     ./dav.nix
-    ./draw.nix
     ./files.nix
     ./firefox.nix
     ./forgejo.nix

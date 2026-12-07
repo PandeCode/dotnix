@@ -96,7 +96,6 @@ let
     beszel = "henrygd/beszel";
     books = "Kareadita/Kavita";
     dav = "Kozea/Radicale";
-    draw = "excalidraw/excalidraw";
     files = "gtsteffaniak/filebrowser";
     firefox = "mozilla-services/syncstorage-rs";
     forgejo = "codeberg:forgejo/forgejo";

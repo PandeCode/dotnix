@@ -43,7 +43,6 @@ in
             };
       };
       dav.enable = true;
-      draw.enable = true;
       files.enable = true;
       firefox.enable = true;
       forgejo = {
