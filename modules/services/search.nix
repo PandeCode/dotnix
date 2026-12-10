@@ -156,6 +156,14 @@ in
           autocomplete = "duckduckgo";
           favicon_resolver = "duckduckgo";
         };
+        # brave hands back some results with an opaque id where the link
+        # should be, so they show up as dead "http://..." entries
+        engines = [
+          {
+            name = "brave";
+            disabled = true;
+          }
+        ];
         ui = {
           theme_args.simple_style = "dark";
           query_in_title = true;
