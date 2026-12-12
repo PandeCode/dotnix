@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# rofi-exit-node.sh: send traffic through a tailscale exit node (mullvad
+# included) by country and city, or stop. lan stays reachable either way
+
+set -e
+
+theme=$(rofi-make-config.sh)
+status=$(tailscale status --json)
+
+menu() { rofi -dmenu -i -p "$1" -theme "$theme"; }
+
+# online exit nodes as "country<TAB>city<TAB>ip", own machines under "tailnet"
+nodes=$(jq -r '.Peer[] | select(.ExitNodeOption and .Online)
+	| [.Location.Country // "tailnet", .Location.City // .HostName, .TailscaleIPs[0]]
+	| @tsv' <<<"$status" | sort)
+
+now=$(jq -r '.Peer[] | select(.ExitNode)
+	| "\(.Location.Country // "tailnet") \(.Location.City // .HostName)"' <<<"$status")
+
+use() {
+	tailscale set --exit-node="$1" --exit-node-allow-lan-access="$2"
+	notify-send "Exit node" "$3"
+}
+
+country=$({
+	echo off
+	echo fastest
+	cut -f1 <<<"$nodes" | uniq
+} | menu "${now:-off}")
+
+case "$country" in
+"") exit 0 ;;
+off) use "" false off ;;
+fastest)
+	name=$(tailscale exit-node suggest | sed -n 's/^Suggested exit node: //p')
+	[[ -n $name ]] || { notify-send "Exit node" "no suggestion" && exit 1; }
+	use "$name" true "$name"
+	;;
+*)
+	city=$(awk -F'\t' -v c="$country" '$1 == c { print $2 }' <<<"$nodes" | uniq | menu "$country")
+	[[ -n $city ]] || exit 0
+	# nodes in one city are the same to us, take any of them
+	ip=$(awk -F'\t' -v c="$country" -v t="$city" '$1 == c && $2 == t { print $3 }' <<<"$nodes" | shuf -n1)
+	use "$ip" true "$country, $city"
+	;;
+esac

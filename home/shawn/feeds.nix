@@ -7,6 +7,8 @@ in
 [
   (feed "https://factorio.com/blog/rss" [ ])
 
+  (feed "https://www.adamfield.org/feed.xml" [ "cool person" ])
+
   (feed "https://interrupt.memfault.com/feed.xml" [ ])
 
   (feed "https://wpi-demolab.duckdns.org/rss.xml" [ "graphics" ])

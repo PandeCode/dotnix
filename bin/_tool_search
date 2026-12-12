@@ -16,6 +16,7 @@ options=(
 	"bluetooth"
 	"github"
 	"wifi"
+	"vpn"
 	"youtube"
 	"kill"
 )
@@ -38,6 +39,7 @@ case "$choice" in
 "bg") rofi-bg.sh ;;
 "bluetooth") rofi-bluetooth ;;
 "wifi") rofi-wifi-menu ;;
+"vpn") rofi-exit-node.sh ;;
 "picom") neovide ~/.config/picom/picom.conf ;;
 "clipimg") clipimg.sh ;;
 "lock") lock ;;

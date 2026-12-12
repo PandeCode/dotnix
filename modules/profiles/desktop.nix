@@ -130,6 +130,14 @@ in
     (mkIf (!cfg.minimal) {
       services.blueman.enable = true;
 
+      # mullvad exit nodes through tailscale, picked with rofi-exit-node.sh.
+      # client loosens reverse path filtering so the exit node's replies get
+      # in, and the operator can switch nodes without sudo
+      services.tailscale = {
+        useRoutingFeatures = "client";
+        extraSetFlags = [ "--operator=${config.dotnix.user}" ];
+      };
+
       hardware.opentabletdriver.enable = true;
 
       hardware.bluetooth = {

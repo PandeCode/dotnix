@@ -12,7 +12,15 @@ let
 in
 
 {
-  options.dotnix.profiles.base.enable = lib.options.mkEnableOption "what every machine of mine gets";
+  options.dotnix.profiles.base = {
+    enable = lib.options.mkEnableOption "what every machine of mine gets";
+    exitNode = lib.options.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "se-sto-wg-001.mullvad.ts.net";
+      description = "Tailscale exit node every connection goes out through, set each time tailscaled starts. The local network stays reachable.";
+    };
+  };
 
   config = mkIf cfg.enable {
     time.timeZone = mkDefault "America/Toronto";
@@ -38,9 +46,16 @@ in
     };
 
     # the way between my machines, home or not
-    services.tailscale.enable = mkDefault true;
-    # tailscaled uploads its logs to tailscale by default
-    services.tailscale.extraDaemonFlags = [ "--no-logs-no-support" ];
+    services.tailscale = {
+      enable = mkDefault true;
+      # tailscaled uploads its logs to tailscale by default
+      extraDaemonFlags = [ "--no-logs-no-support" ];
+      useRoutingFeatures = mkIf (cfg.exitNode != null) "client";
+      extraSetFlags = mkIf (cfg.exitNode != null) [
+        "--exit-node=${cfg.exitNode}"
+        "--exit-node-allow-lan-access"
+      ];
+    };
 
     boot.tmp.cleanOnBoot = true;
     zramSwap.enable = true;
