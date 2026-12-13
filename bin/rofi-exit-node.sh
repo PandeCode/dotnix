@@ -18,12 +18,17 @@ now=$(jq -r '.Peer[] | select(.ExitNode)
 	| "\(.Location.Country // "tailnet") \(.Location.City // .HostName)"' <<<"$status")
 
 use() {
-	tailscale set --exit-node="$1" --exit-node-allow-lan-access="$2"
-	notify-send "Exit node" "$3"
+	local err
+	if err=$(tailscale set --exit-node="$1" --exit-node-allow-lan-access="$2" 2>&1); then
+		notify-send "Exit node" "$3"
+	else
+		notify-send -u critical "Exit node" "$err"
+		exit 1
+	fi
 }
 
 country=$({
-	echo off
+	[[ -n $now ]] && echo off
 	echo fastest
 	cut -f1 <<<"$nodes" | uniq
 } | menu "${now:-off}")
