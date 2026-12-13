@@ -8,7 +8,10 @@
 
 let
   c = config.lib.stylix.colors.withHashtag;
-  p = osConfig.dotnix.profiles.theme.palette;
+  theme = osConfig.dotnix.profiles.theme;
+  # a mode that turns stylix light (daylight) takes the hand-themed programs
+  # with it
+  p = if config.stylix.polarity == "light" then theme.palettes.light else theme.palette;
 
   bases = map (n: "base0${lib.strings.toUpper (lib.trivial.toHexString n)}") (lib.lists.range 0 15);
   colors = map (name: c.${name}) bases;
@@ -83,7 +86,7 @@ let
   roles = lib.attrsets.attrNames p;
 in
 
-lib.modules.mkIf osConfig.dotnix.profiles.theme.enable {
+lib.modules.mkIf theme.enable {
   stylix = {
     enable = true;
     polarity = "dark";
