@@ -80,7 +80,9 @@ let
     '
 
     # chromium: extensions.commands, keyed by platform and accelerator. it
-    # won't take an extension's suggested key when the browser uses it
+    # won't take an extension's suggested key when the browser uses it.
+    # chromium 158 keeps the keys in incognito windows even for extensions
+    # not allowed there, so ctrl+t did nothing; they're allowed once installed
     chromium=$HOME/.config/chromium
     merge "$chromium/Default/Preferences" "$chromium/SingletonLock" '
       .extensions.commands //= {}
@@ -89,7 +91,10 @@ let
             command_name: $s.command,
             extension: $s.chromium,
             global: false
-          })
+          }
+          | if .extensions.settings[$s.chromium] then
+              .extensions.settings[$s.chromium].incognito = true
+            else . end)
     '
   '';
 
