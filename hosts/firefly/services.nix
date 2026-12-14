@@ -62,7 +62,10 @@ in
       photos.enable = true;
       read.enable = true;
       # the i3 session, to pick up where you left off from kazuha
-      screen.enable = true;
+      screen = {
+        enable = true;
+        login = true;
+      };
       search.enable = true;
       term.enable = true;
 
