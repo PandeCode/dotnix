@@ -77,6 +77,13 @@ lib.modules.mkIf osConfig.dotnix.profiles.apps.enable {
       };
     };
 
+    # neovide 0.17.0-0.17.6 attach with ext_messages while init runs, which
+    # makes noice raise an error that pops up on every start
+    neovide = {
+      enable = true;
+      settings.startup-message-capture = false;
+    };
+
     lf.enable = true;
     ranger.enable = true;
     xplr.enable = true;
@@ -138,7 +145,6 @@ lib.modules.mkIf osConfig.dotnix.profiles.apps.enable {
     gnome-clocks
     gram
     ncdu
-    neovide
     nix-search-cli
     obsidian
     onlyoffice-desktopeditors
