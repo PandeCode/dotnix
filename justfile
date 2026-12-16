@@ -27,9 +27,14 @@ boot *args: guard
 build *args:
     nh os build {{ flake }} {{ args }} -- {{ nix_args }}
 
+# build another machine here and switch it over ssh: just deploy deck
+deploy host *args:
+    rom build {{ flake }}#nixosConfigurations.{{ host }}.config.system.build.toplevel -- --no-link {{ nix_args }} {{ args }}
+    nixos-rebuild switch --flake {{ flake }}#{{ host }} --target-host "$USER@{{ host }}" --sudo --ask-sudo-password
+
 # build the live system, into result/iso/
 iso *args:
-    nix {{ nix_args }} build {{ flake }}#nixosConfigurations.iso.config.system.build.isoImage {{ args }}
+    rom build {{ flake }}#nixosConfigurations.iso.config.system.build.isoImage -- {{ nix_args }} {{ args }}
 
 # evaluate every host and run the checks
 check *args:

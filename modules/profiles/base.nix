@@ -154,6 +154,7 @@ in
         pv
         ripgrep
         rlwrap
+        rom
         socat
         systemctl-tui
         sysz
