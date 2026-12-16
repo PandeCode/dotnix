@@ -78,6 +78,27 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # partitions a new machine from its config, for nixos-anywhere
+    disko = {
+      type = "github";
+      owner = "nix-community";
+      repo = "disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # steam's gaming mode, and the steam deck's kernel and firmware
+    jovian = {
+      type = "github";
+      owner = "Jovian-Experiments";
+      repo = "Jovian-NixOS";
+
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        # only for its own ci
+        nix-github-actions.follows = "";
+      };
+    };
+
     # secrets, encrypted in git and opened at boot
     sops-nix = {
       type = "github";
