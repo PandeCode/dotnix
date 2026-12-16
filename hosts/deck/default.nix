@@ -31,6 +31,10 @@
       ssh.enable = true;
     };
 
+    # big builds go to firefly with `just switch-remote`, once the deck's host
+    # key is in keys/hosts/deck.pub and firefly has switched to it
+    services.builder.use = "firefly";
+
     # the touchscreen and the controller get along best with niri
     i3.enable = false;
     river.enable = false;
