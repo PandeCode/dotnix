@@ -33,6 +33,13 @@ in
       default = "github:PandeCode/dotnix";
       description = "Where the newest dotnix comes from.";
     };
+
+    prebuild = lib.options.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      example = [ "deck" ];
+      description = "Other machines to build here after the switch and keep in the store, so a binary cache on this machine has them before they ask. Each comes from the private flake when it has the host, else from the newest dotnix.";
+    };
   };
 
   config = lib.modules.mkIf cfg.enable {
@@ -76,6 +83,21 @@ in
               --data-binary "for its new kernel" ${lib.strings.escapeShellArg url}
           fi
         ''}
+        ${lib.strings.concatMapStrings (host: ''
+
+          # from the private flake when it has the host, so it matches what
+          # that machine switches to; kept as a gc root until the next night
+          if as nix eval --reference-lock-file "$lock" --no-write-lock-file \
+            "$flake#nixosConfigurations" --apply 'hosts: hosts ? ${host}' | grep -q true; then
+            built=$(as nix build --no-link --print-out-paths \
+              --reference-lock-file "$lock" --no-write-lock-file \
+              "$flake#nixosConfigurations.${host}.config.system.build.toplevel")
+          else
+            built=$(nix build --no-link --print-out-paths \
+              "${cfg.dotnix}#nixosConfigurations.${host}.config.system.build.toplevel")
+          fi
+          nix-store --add-root "$STATE_DIRECTORY/prebuild-${host}" --realise "$built" >/dev/null
+        '') cfg.prebuild}
       '';
       wants = [ "network-online.target" ];
       after = [ "network-online.target" ];

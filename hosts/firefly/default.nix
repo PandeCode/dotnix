@@ -42,8 +42,15 @@
   dotnix.secrets.hostKey = true;
   # a failing drive shows up in ntfy before it takes the files with it
   dotnix.notify.disks = true;
-  # merged update prs switch in overnight
-  dotnix.upgrade.enable = true;
+  # merged update prs switch in overnight, and the other machines' systems
+  # are built here too, so they come from the cache instead of building there
+  dotnix.upgrade = {
+    enable = true;
+    prebuild = [
+      "deck"
+      "kazuha"
+    ];
+  };
 
   programs.libys.enable = false;
 
