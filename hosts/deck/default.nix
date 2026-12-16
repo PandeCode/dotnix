@@ -10,6 +10,7 @@
   imports = [
     ./disko.nix
     ./hardware.nix
+    ./niri.nix
     inputs.disko.nixosModules.disko
     inputs.jovian.nixosModules.default
   ];
