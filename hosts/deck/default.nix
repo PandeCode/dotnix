@@ -1,5 +1,10 @@
 # Steam Deck OLED: steam's gaming mode at boot, niri for desktop mode
-{ config, inputs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
 
 {
   imports = [
@@ -42,6 +47,23 @@
       desktopSession = "niri";
     };
   };
+
+  # jovian's pipewire source already has the libcamera 0.8 fix that nixpkgs
+  # patches in, so the patch no longer applies. mkAfter puts this after
+  # jovian's own overlay
+  nixpkgs.overlays = lib.modules.mkAfter [
+    (_: prev: {
+      jovianPackages = prev.jovianPackages.overrideScope (
+        _: jovian: {
+          pipewire = jovian.pipewire.overrideAttrs (old: {
+            patches = builtins.filter (
+              patch: !lib.strings.hasSuffix "libcamera-0.8-compat.patch" (toString patch)
+            ) old.patches;
+          });
+        }
+      );
+    })
+  ];
 
   # the controller works the menu, so systemd-boot over the themed grub
   boot.loader = {
