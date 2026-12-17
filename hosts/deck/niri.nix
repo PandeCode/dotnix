@@ -14,7 +14,9 @@
 
     dotnix.niri = {
       startup = [
-        "steam -silent"
+        # gaming mode's steam is still being killed when niri starts, and a
+        # second steam hands its args to the dying one and exits with it
+        "while pgrep -u $USER -x steam >/dev/null; do sleep 1; done; exec steam -silent"
         "wvkbd-mobintl --hidden"
       ];
 
