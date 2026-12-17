@@ -12,18 +12,31 @@ let
   # steam's desktop layout types and moves the mouse through XTest, which
   # only reaches xwayland windows; extest turns that into uinput for niri.
   # gaming mode runs without it, gamescope takes steam's input as it is
-  steam = "env LD_PRELOAD=${pkgs.extest}/lib/libextest.so steam";
+  steam = "${pkgs.coreutils}/bin/env LD_PRELOAD=${pkgs.extest}/lib/libextest.so ${lib.meta.getExe config.programs.steam.package}";
 in
 
 {
   home-manager.users.${config.dotnix.user} = {
     home.packages = [ pkgs.wvkbd ];
 
+    # a service rather than a startup line: steam started by niri at login
+    # died without a trace, this one logs to the journal and comes back
+    systemd.user.services.steam-desktop = {
+      Unit = {
+        Description = "steam in the background for desktop mode";
+        PartOf = [ "niri.service" ];
+        After = [ "niri.service" ];
+      };
+      Service = {
+        ExecStart = "${steam} -silent";
+        Restart = "on-failure";
+        RestartSec = 3;
+      };
+      Install.WantedBy = [ "niri.service" ];
+    };
+
     dotnix.niri = {
       startup = [
-        # gaming mode's steam is still being killed when niri starts, and a
-        # second steam hands its args to the dying one and exits with it
-        "while pgrep -u $USER -x steam >/dev/null; do sleep 1; done; exec ${steam} -silent"
         "wvkbd-mobintl --hidden"
       ];
 
