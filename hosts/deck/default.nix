@@ -23,6 +23,7 @@
       desktop.enable = true;
       gaming = {
         enable = true;
+        epic = true;
         ps2 = true;
         switch = true;
         wii = true;
