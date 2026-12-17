@@ -18,8 +18,8 @@
         "wvkbd-mobintl --hidden"
       ];
 
-      # map a back button to this in steam's desktop controller layout.
-      # SIGRTMIN shows or hides wvkbd
+      # steam's desktop controller layout maps the back buttons to these:
+      # L4 shows or hides wvkbd (SIGRTMIN), R4 brings up the steam window
       binds = [
         {
           mods = [
@@ -28,6 +28,14 @@
           ];
           key = "o";
           exec = "pkill -RTMIN wvkbd-mobintl";
+        }
+        {
+          mods = [
+            "Super"
+            "Ctrl"
+          ];
+          key = "s";
+          exec = "steam steam://open/main";
         }
       ];
 
