@@ -8,6 +8,13 @@
   ...
 }:
 
+let
+  # steam's desktop layout types and moves the mouse through XTest, which
+  # only reaches xwayland windows; extest turns that into uinput for niri.
+  # gaming mode runs without it, gamescope takes steam's input as it is
+  steam = "env LD_PRELOAD=${pkgs.extest}/lib/libextest.so steam";
+in
+
 {
   home-manager.users.${config.dotnix.user} = {
     home.packages = [ pkgs.wvkbd ];
@@ -16,7 +23,7 @@
       startup = [
         # gaming mode's steam is still being killed when niri starts, and a
         # second steam hands its args to the dying one and exits with it
-        "while pgrep -u $USER -x steam >/dev/null; do sleep 1; done; exec steam -silent"
+        "while pgrep -u $USER -x steam >/dev/null; do sleep 1; done; exec ${steam} -silent"
         "wvkbd-mobintl --hidden"
       ];
 
@@ -37,7 +44,7 @@
             "Ctrl"
           ];
           key = "s";
-          exec = "steam steam://open/main";
+          exec = "${steam} steam://open/main";
         }
       ];
 
