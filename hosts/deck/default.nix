@@ -24,6 +24,7 @@
       gaming = {
         enable = true;
         epic = true;
+        minecraft = true;
         ps2 = true;
         switch = true;
         wii = true;
