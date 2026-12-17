@@ -1,4 +1,4 @@
-# desktop mode on the deck: the portrait panel turned to landscape, touch on
+# desktop mode on the deck: the panel the right way up, touch on
 # it, an on-screen keyboard, and steam in the background so the controller
 # works as a mouse
 {
@@ -32,10 +32,11 @@
       ];
 
       settings = {
-        # the panel is 800x1280 portrait; kazuha's eDP-1 mode stays out
+        # niri already shows the 800x1280 portrait panel upright, a turn of
+        # our own would add to it; kazuha's eDP-1 mode stays out
         output = lib.modules.mkForce {
           _args = [ "eDP-1" ];
-          transform = "270";
+          transform = "normal";
         };
 
         input.touch.map-to-output = "eDP-1";
