@@ -98,6 +98,8 @@ in
       (bind [ "Super" "Shift" ] "c" "rofi-calc.sh")
       (bind [ "Super" "Shift" ] "b" "rofi-rbw")
       (bind [ "Super" "Ctrl" ] "v" "clipimg.sh")
+      (bind [ "Super" "Ctrl" ] "o" "clipocr")
+      (bind [ "Super" "Ctrl" ] "t" "cliptrans")
       (bind [ "Super" ] "Print" "screenshot screen")
       (bind [ "Super" "Shift" ] "Print" "screenshot area")
       (bind [ "Super" "Ctrl" ] "r" "record screen")

@@ -8,6 +8,8 @@ options=(
 	"bg"
 	"factorio"
 	"clipimg"
+	"clipocr"
+	"cliptrans"
 	"audio"
 	"lock"
 	"picom"
@@ -42,6 +44,8 @@ case "$choice" in
 "vpn") rofi-exit-node.sh ;;
 "picom") neovide ~/.config/picom/picom.conf ;;
 "clipimg") clipimg.sh ;;
+"clipocr") clipocr ;;
+"cliptrans") cliptrans ;;
 "lock") lock ;;
 "color")
 	sleep 1

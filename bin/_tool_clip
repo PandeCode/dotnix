@@ -41,10 +41,8 @@ translate_menu() {
 	[[ -z $from ]] && exit
 	to=$(printf "en\nes\nde\nja" | rofi -dmenu -p "Translate TO:")
 	[[ -z $to ]] && exit
-	new_clip=$(cso | trans -brief -s "$from" -t "$to")
-	printf "%s" "$new_clip" | cs
-	notify-send "Translated ($from to $to)" "$new_clip"
-	exit 0
+	cliptrans "$to" "$from"
+	exit
 }
 
 actions=(
@@ -86,8 +84,8 @@ case "$choice" in
 	new_clip=$(zbarimg --quiet --raw "$tmp/clip.png" 2>/dev/null)
 	;;
 "Image OCR to Text")
-	csoi "$tmp/clip.png" >/dev/null
-	new_clip=$(tesseract "$tmp/clip.png" - -l eng 2>/dev/null)
+	clipocr clip
+	exit
 	;;
 "Translate (sub menu)") translate_menu ;;
 *) exit 1 ;;

@@ -22,6 +22,22 @@ lib.modules.mkIf osConfig.dotnix.profiles.desktop.enable {
     c-tools
     scripts
 
+    (tool "clipocr" [
+      coreutils
+      grim
+      libnotify
+      maim
+      scripts
+      slurp
+      (tesseract.override { enableLanguages = [ "eng" ]; })
+    ])
+
+    (tool "cliptrans" [
+      libnotify
+      scripts
+      translate-shell
+    ])
+
     (tool "display-scale" [
       gawk
       jq
