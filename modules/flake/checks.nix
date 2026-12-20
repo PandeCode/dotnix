@@ -59,6 +59,10 @@ let
               exec = "foot";
             }
           ];
+          actions.close = {
+            mods = [ "Alt" ];
+            key = "F4";
+          };
           rules.float = [ "title:Picture-in-picture" ];
         };
         niri = {
@@ -88,6 +92,10 @@ let
             exec = "foot";
           }
         ];
+        wm.actions.close = {
+          mods = [ "Alt" ];
+          key = "F4";
+        };
         river = {
           enable = true;
           # a friend without the nixbuilds overlay sets the package
@@ -115,6 +123,10 @@ let
               exec = "foot";
             }
           ];
+          actions.close = {
+            mods = [ "Alt" ];
+            key = "F4";
+          };
           rules = {
             float = [ "title:Picture-in-picture" ];
             pin = [ "feh" ];
@@ -170,6 +182,10 @@ in
     assert lib.asserts.assertMsg (
       config.keybindings."Mod4+Return" == "exec --no-startup-id foot"
     ) "i3: bind from dotnix.wm missing";
+    assert lib.asserts.assertMsg (
+      config.keybindings."Mod1+F4" == "kill"
+    ) "i3: action from dotnix.wm missing";
+    assert lib.asserts.assertMsg (config.keybindings."Mod4+Shift+q" == "exit") "i3: no way out";
     assert lib.asserts.assertMsg (lib.lists.elem {
       title = "Picture-in-picture";
     } config.floating.criteria) "i3: floating rule from dotnix.wm missing";
@@ -187,6 +203,12 @@ in
     assert lib.asserts.assertMsg (hasInfix ''
       Super+Return {
       		spawn-sh "foot"'' niri.home.dotnix.niri.kdl) "niri: bind from dotnix.wm missing";
+    assert lib.asserts.assertMsg (hasInfix ''
+      Alt+F4 {
+      		close-window'' niri.home.dotnix.niri.kdl) "niri: action from dotnix.wm missing";
+    assert lib.asserts.assertMsg (hasInfix ''
+      Super+Shift+q {
+      		quit skip-confirmation=true'' niri.home.dotnix.niri.kdl) "niri: no way out";
     assert lib.asserts.assertMsg
       (hasInfix ''match title="Picture-in-picture"'' niri.home.dotnix.niri.kdl)
       "niri: floating rule from dotnix.wm missing";
@@ -203,6 +225,12 @@ in
     assert lib.asserts.assertMsg
       (hasInfix ''.key = "Return", .modifiers = .{ .mod4 = true, .shift = true, }'' river.home.dotnix.river.zon)
       "river: bind from dotnix.wm missing";
+    assert lib.asserts.assertMsg
+      (hasInfix ''.action = .close_window, .key = "F4", .modifiers = .{ .mod1 = true, }'' river.home.dotnix.river.zon)
+      "river: action from dotnix.wm missing";
+    assert lib.asserts.assertMsg
+      (hasInfix ''.action = .exit, .key = "q", .modifiers = .{ .mod4 = true, .shift = true, }'' river.home.dotnix.river.zon)
+      "river: no way out";
     assert lib.asserts.assertMsg
       (hasInfix ".center_focused_window = .always" river.home.dotnix.river.zon)
       "river: enum not written";

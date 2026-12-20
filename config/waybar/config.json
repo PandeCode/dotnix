@@ -6,14 +6,15 @@
   "margin-top": 6,
   "margin-left": 6,
   "margin-right": 6,
-  "modules-left": ["niri/workspaces"],
-  "modules-center": ["niri/window"],
+  "modules-left": ["niri/workspaces", "niri/window"],
+  "modules-center": ["custom/lyrics"],
   "modules-right": [
     "custom/cava",
     "pulseaudio#pre",
     "pulseaudio",
     "network#pre",
     "network",
+    "custom/sep#network",
     "custom/exit#pre",
     "custom/exit",
     "battery#pre",
@@ -31,9 +32,15 @@
     }
   },
   "niri/window": {
-    "format": "{title}",
-    "max-length": 60,
+    "format": "<span alpha='40%'> \u2502 </span>{title}",
+    "max-length": 40,
     "separate-outputs": true,
+    "tooltip": false
+  },
+  "custom/lyrics": {
+    "exec": "lyrics -f --pango --wrap \"<span alpha='100%'>\" \"</span>\"",
+    "restart-interval": 5,
+    "max-length": 50,
     "tooltip": false
   },
   "custom/cava": {
@@ -67,12 +74,17 @@
     "tooltip": false
   },
   "network": {
-    "format": "{ifname}<span alpha='40%'> \u2502 </span>",
-    "format-wifi": "{essid:.16}<span alpha='40%'> \u2502 </span>",
-    "format-disconnected": "off<span alpha='40%'> \u2502 </span>",
+    "format": "{ifname}",
+    "format-wifi": "{essid}",
+    "format-disconnected": "off",
+    "max-length": 16,
     "tooltip-format-wifi": "{essid} {signalStrength}%  {ipaddr}/{cidr}",
     "tooltip-format-ethernet": "{ifname}  {ipaddr}/{cidr}",
     "tooltip-format-disconnected": "disconnected"
+  },
+  "custom/sep#network": {
+    "format": "<span alpha='40%'> \u2502 </span>",
+    "tooltip": false
   },
   "custom/exit#pre": {
     "exec": "rofi-exit-node.sh now",

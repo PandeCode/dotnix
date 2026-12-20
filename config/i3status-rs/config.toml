@@ -64,6 +64,8 @@ command = "cava.sh"
 interval = "once"
 format = " $text "
 persistent = true
+# cava.sh prints an empty line when nothing plays
+hide_when_empty = true
 
 [[block]]
 block = "sound"

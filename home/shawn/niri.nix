@@ -160,64 +160,23 @@ lib.modules.mkIf osConfig.dotnix.niri.enable {
         window-resize = easing;
       };
 
-      binds =
-        lib.attrsets.listToAttrs (
-          map (n: {
-            name = "Mod+${toString n}";
-            value.focus-workspace = n;
-          }) (lib.lists.range 1 9)
-        )
-        // {
-          "Super+Alt+H".focus-monitor-left = { };
-          "Super+Alt+J".focus-monitor-down = { };
-          "Super+Alt+K".focus-monitor-up = { };
-          "Super+Alt+L".focus-monitor-right = { };
+      # the rest are dotnix.wm.actions, in wm.nix
+      binds = {
+        "Super+Space".expand-column-to-available-width = { };
+        "Super+Shift+Space".maximize-column = { };
 
-          "Super+Shift+Alt+H".move-column-to-monitor-left = { };
-          "Super+Shift+Alt+J".move-column-to-monitor-down = { };
-          "Super+Shift+Alt+K".move-column-to-monitor-up = { };
-          "Super+Shift+Alt+L".move-column-to-monitor-right = { };
-
-          "Super+h".focus-column-left = { };
-          "Super+l".focus-column-right = { };
-          "Super+j".focus-window-or-workspace-down = { };
-          "Super+k".focus-window-or-workspace-up = { };
-
-          "Super+Shift+h".consume-or-expel-window-left = { };
-          "Super+Shift+l".consume-or-expel-window-right = { };
-
-          "Super+Shift+j".move-window-to-workspace-down._props.focus = true;
-          "Super+Shift+k".move-window-to-workspace-up._props.focus = true;
-
-          "Super+Ctrl+l".set-column-width = "+10%";
-          "Super+Ctrl+h".set-column-width = "-10%";
-
-          "Super+Space".expand-column-to-available-width = { };
-          "Super+Shift+Space".maximize-column = { };
-
-          "Super+f" = {
-            _props.repeat = false;
-            fullscreen-window = { };
-          };
-          "Super+Alt+f" = {
-            _props.repeat = false;
-            toggle-windowed-fullscreen = { };
-          };
-          "Super+Shift+f" = {
-            _props.repeat = false;
-            toggle-window-floating = { };
-          };
-
-          "Super+Shift+q".quit._props.skip-confirmation = true;
-
-          "Super+Tab".toggle-overview = { };
-          "Alt+f4".close-window = { };
-
-          "Super+a".spawn = [
-            "nirius"
-            "toggle-follow-mode"
-          ];
+        "Super+Alt+f" = {
+          _props.repeat = false;
+          toggle-windowed-fullscreen = { };
         };
+
+        "Super+Tab".toggle-overview = { };
+
+        "Super+a".spawn = [
+          "nirius"
+          "toggle-follow-mode"
+        ];
+      };
     };
   };
 }

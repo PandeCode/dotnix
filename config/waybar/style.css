@@ -28,18 +28,14 @@ window#waybar {
   border: 1px solid @border;
 }
 
-#window {
+/* lyrics dims the line and the words already sung come back at full alpha
+ * in their own span. with nothing playing it prints an empty line, which
+ * hides the module and the island with it */
+#custom-lyrics {
   background-color: @surface;
   padding: 0 16px;
   border: 1px solid @border;
-}
-
-/* with no focused window niri/window hides only its label and marks the bar
- * .empty, so the island goes with it */
-window#waybar.empty #window {
-  background-color: transparent;
-  padding: 0;
-  border: none;
+  color: alpha(@text, 0.55);
 }
 
 tooltip {

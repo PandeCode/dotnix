@@ -48,7 +48,19 @@ let
 in
 
 lib.modules.mkIf osConfig.dotnix.i3.enable {
-  dotnix.i3.enable = true;
+  dotnix.i3 = {
+    enable = true;
+
+    # i3ctl.sh moves on to the next workspace at the edge, as niri does
+    actions = {
+      focus-left = "exec i3ctl.sh focus_l";
+      focus-right = "exec i3ctl.sh focus_r";
+      focus-down = "exec i3ctl.sh focus_d";
+      focus-up = "exec i3ctl.sh focus_u";
+      move-down = "exec i3ctl.sh move_d";
+      move-up = "exec i3ctl.sh move_u";
+    };
+  };
 
   xdg.configFile."i3status-rs/xconfig.toml".text = lib.strings.concatStringsSep "\n" [
     statusHeader
@@ -134,49 +146,16 @@ lib.modules.mkIf osConfig.dotnix.i3.enable {
         }
       ];
 
-      keybindings =
-        lib.attrsets.listToAttrs (
-          lib.lists.concatMap (
-            n:
-            let
-              i = toString n;
-            in
-            [
-              {
-                name = "${mod}+${i}";
-                value = "workspace number ${i}";
-              }
-              {
-                name = "${mod}+Shift+${i}";
-                value = "move container to workspace number ${i}";
-              }
-            ]
-          ) (lib.lists.range 1 9)
-        )
-        // {
-          "Mod1+F4" = "kill";
-          "${mod}+f" = "fullscreen toggle";
-          "${mod}+Ctrl+f" = "fullscreen toggle";
-          "${mod}+Shift+f" = "floating toggle";
+      # the rest are dotnix.wm.actions, in wm.nix
+      keybindings = {
+        "${mod}+Ctrl+f" = "fullscreen toggle";
 
-          "${mod}+h" = "exec i3ctl.sh focus_l";
-          "${mod}+l" = "exec i3ctl.sh focus_r";
-          "${mod}+j" = "exec i3ctl.sh focus_d";
-          "${mod}+k" = "exec i3ctl.sh focus_u";
+        "${mod}+Ctrl+j" = "resize grow height 10 px or 10 ppt";
+        "${mod}+Ctrl+k" = "resize shrink height 10 px or 10 ppt";
 
-          "${mod}+Shift+h" = "exec i3ctl.sh move_l";
-          "${mod}+Shift+l" = "exec i3ctl.sh move_r";
-          "${mod}+Shift+j" = "exec i3ctl.sh move_d";
-          "${mod}+Shift+k" = "exec i3ctl.sh move_u";
-
-          "${mod}+Ctrl+h" = "exec i3ctl.sh resize_l";
-          "${mod}+Ctrl+l" = "exec i3ctl.sh resize_r";
-          "${mod}+Ctrl+j" = "exec i3ctl.sh resize_d";
-          "${mod}+Ctrl+k" = "exec i3ctl.sh resize_u";
-
-          "${mod}+Ctrl+p" =
-            "floating enable, sticky enable, resize set width 640 px height 360 px, move position 80 px 80 px, border none";
-        };
+        "${mod}+Ctrl+p" =
+          "floating enable, sticky enable, resize set width 640 px height 360 px, move position 80 px 80 px, border none";
+      };
     };
   };
 }

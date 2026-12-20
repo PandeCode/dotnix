@@ -41,12 +41,14 @@ in
       ];
 
       # steam's desktop controller layout maps the back buttons to these:
-      # L4 shows or hides wvkbd (SIGRTMIN), R4 brings up the steam window
+      # L4 shows or hides wvkbd (SIGRTMIN), R4 brings up the steam window.
+      # super ctrl o is clipocr everywhere, so the keyboard takes shift too
       binds = [
         {
           mods = [
             "Super"
             "Ctrl"
+            "Shift"
           ];
           key = "o";
           exec = "pkill -RTMIN wvkbd-mobintl";

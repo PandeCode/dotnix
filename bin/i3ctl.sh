@@ -7,45 +7,15 @@ get_current_ws() {
 	i3-msg -t get_workspaces | jq '.[] | select(.focused==true) | .num'
 }
 
-get_occupied_workspaces() {
-	i3-msg -t get_workspaces | jq '[.[] | select(.windows > 0) | .num]'
-}
-
-find_next_occupied_ws() {
-	local current_ws=$1
-	local direction=$2
-	local occupied=$3
-	local ws=$current_ws
-
-	while :; do
-		((ws += direction))
-		if ((ws < min_ws || ws > max_ws)); then
-			break
-		fi
-		if echo "$occupied" | jq --argjson id "$ws" 'index($id)' | grep -qv null; then
-			echo "$ws"
-			return
-		fi
-	done
-	echo ""
-}
-
+# one workspace up or down, empty or not, as niri does
 smart_workspace_nav() {
 	local direction=$1
 	local current_ws
 	current_ws=$(get_current_ws)
-	local occupied_workspaces
-	occupied_workspaces=$(get_occupied_workspaces)
-	local next_ws
-	next_ws=$(find_next_occupied_ws "$current_ws" "$direction" "$occupied_workspaces")
+	local target_ws=$((current_ws + direction))
 
-	if [[ -n $next_ws ]]; then
-		i3-msg workspace "$next_ws"
-	else
-		fallback_ws=$((current_ws + direction))
-		if ((fallback_ws >= min_ws && fallback_ws <= max_ws)); then
-			i3-msg workspace "$fallback_ws"
-		fi
+	if ((target_ws >= min_ws && target_ws <= max_ws)); then
+		i3-msg workspace "$target_ws"
 	fi
 }
 
@@ -55,8 +25,10 @@ move_window_basic() {
 	current_ws=$(get_current_ws)
 	local target_ws=$((current_ws + direction))
 
+	# move the window and follow it, as niri does. on an empty workspace the
+	# criteria match nothing, so neither runs
 	if ((target_ws >= min_ws && target_ws <= max_ws)); then
-		i3-msg move container to workspace "$target_ws"
+		i3-msg "[con_id=\"__focused__\"] move container to workspace $target_ws, focus"
 	fi
 }
 
@@ -82,40 +54,15 @@ focus_or_switch_ws() {
 	fi
 }
 
-move_window() {
-	local dir=$1
-	case "$dir" in
-	left | right | up | down) i3-msg move "$dir" ;;
-	esac
-}
-
-resize_window() {
-	local dir=$1
-	local amount=10 # i3 uses percentage or pixels
-
-	case "$dir" in
-	left) i3-msg resize shrink width "$amount" px or "$amount" ppt ;;
-	right) i3-msg resize grow width "$amount" px or "$amount" ppt ;;
-	up) i3-msg resize shrink height "$amount" px or "$amount" ppt ;;
-	down) i3-msg resize grow height "$amount" px or "$amount" ppt ;;
-	esac
-}
-
 case "$1" in
 focus_l) focus_or_switch_ws left ;;
 focus_r) focus_or_switch_ws right ;;
-focus_u) smart_workspace_nav -1 ;;
-focus_d) smart_workspace_nav 1 ;;
-move_l) move_window left ;;
-move_r) move_window right ;;
+focus_u) focus_or_switch_ws up ;;
+focus_d) focus_or_switch_ws down ;;
 move_u) move_window_basic -1 ;;
 move_d) move_window_basic 1 ;;
-resize_l) resize_window left ;;
-resize_r) resize_window right ;;
-resize_u) resize_window up ;;
-resize_d) resize_window down ;;
 *)
-	echo "Usage: $0 {focus_{l|r|u|d}|move_{l|r|u|d}|resize_{l|r|u|d}}"
+	echo "Usage: $0 {focus_{l|r|u|d}|move_{u|d}}"
 	exit 1
 	;;
 esac

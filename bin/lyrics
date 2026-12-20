@@ -27,11 +27,12 @@
 (defn output
   "runs a program with input on stdin, its stdout when it succeeds"
   [input & args]
-  (with [null (file/open "/dev/null" :w)]
-    (def proc (os/spawn args :p {:in :pipe :out :pipe :err null}))
+  # stderr is drained rather than sent to a /dev/null file: os/spawn keeps a
+  # copy of a file it is given, one fd per call, and -f calls this every poll
+  (with [proc (os/spawn args :p {:in :pipe :out :pipe :err :pipe})]
     (when input (:write (proc :in) input))
     (:close (proc :in))
-    (def out (:read (proc :out) :all))
+    (def [out _] (ev/gather (:read (proc :out) :all) (:read (proc :err) :all)))
     (when (zero? (os/proc-wait proc)) (or out ""))))
 
 # player

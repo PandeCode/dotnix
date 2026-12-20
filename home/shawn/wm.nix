@@ -31,6 +31,7 @@ let
         } >$out
       '';
 
+  chord = mods: key: { inherit mods key; };
   bind = mods: key: exec: { inherit mods key exec; };
   locked = mods: key: exec: {
     inherit mods key exec;
@@ -66,6 +67,16 @@ let
   ];
 
   forSession = session: map (b: b // { exec = b.exec.${session}; }) sessionBinds;
+
+  # h j k l for left, down, up and right: focus-left and so on
+  hjkl =
+    prefix: mods:
+    lib.attrsets.mapAttrs' (d: key: lib.attrsets.nameValuePair "${prefix}-${d}" (chord mods key)) {
+      left = "h";
+      down = "j";
+      up = "k";
+      right = "l";
+    };
 in
 
 {
@@ -96,6 +107,7 @@ in
       (bind [ "Super" "Ctrl" ] "c" "_tool_clip")
       (bind [ "Super" ] "p" "_tool_search")
       (bind [ "Super" "Shift" ] "c" "rofi-calc.sh")
+      (bind [ "Super" "Shift" ] "e" "rofi -modi emoji -show emoji -emoji-file ${unicode}")
       (bind [ "Super" "Shift" ] "b" "rofi-rbw")
       (bind [ "Super" "Ctrl" ] "v" "clipimg.sh")
       (bind [ "Super" "Ctrl" ] "o" "clipocr")
@@ -124,6 +136,38 @@ in
       (locked [ ] "XF86MonBrightnessUp" "_tool_ctrl light up")
       (locked [ ] "XF86MonBrightnessDown" "_tool_ctrl light down")
     ];
+
+    actions = {
+      quit = chord [ "Super" "Shift" ] "q";
+      close = chord [ "Alt" ] "F4";
+      fullscreen = chord [ "Super" ] "f";
+      float = chord [ "Super" "Shift" ] "f";
+      narrower = chord [ "Super" "Ctrl" ] "h";
+      wider = chord [ "Super" "Ctrl" ] "l";
+      reload = chord [ "Super" "Ctrl" "Shift" ] "r";
+    }
+    // hjkl "focus" [ "Super" ]
+    // hjkl "move" [
+      "Super"
+      "Shift"
+    ]
+    // hjkl "focus-monitor" [
+      "Super"
+      "Alt"
+    ]
+    // hjkl "move-to-monitor" [
+      "Super"
+      "Shift"
+      "Alt"
+    ];
+
+    workspaces = {
+      focus = [ "Super" ];
+      move = [
+        "Super"
+        "Shift"
+      ];
+    };
 
     rules = {
       float = [
@@ -257,10 +301,7 @@ in
         "sunsetr"
       ];
 
-      # wayland only, i3 keeps super shift e for exit
-      binds = forSession "wayland" ++ [
-        (bind [ "Super" "Shift" ] "e" "rofi -modi emoji -show emoji -emoji-file ${unicode}")
-      ];
+      binds = forSession "wayland";
     };
   };
 }

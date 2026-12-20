@@ -11,10 +11,6 @@ let
   super = {
     mod4 = true;
   };
-  superShift = {
-    mod4 = true;
-    shift = true;
-  };
 
   key = modifiers: key: action: { inherit key modifiers action; };
 in
@@ -57,40 +53,12 @@ lib.modules.mkIf osConfig.dotnix.river.enable {
       ];
     };
 
-    # xkbcommon keysym names; mod1 is alt, mod4 is super
-    keybindings =
-      lib.lists.concatMap (n: [
-        (key super (toString n) { focus_workspace_number = n; })
-        (key superShift (toString n) { move_window_to_workspace_number = n; })
-      ]) (lib.lists.range 1 9)
-      ++ [
-        (key { mod1 = true; } "F4" (enum "close_window"))
-        (key super "f" (enum "toggle_fullscreen"))
-        (key super "F11" (enum "toggle_passthrough"))
-        (key superShift "f" (enum "toggle_workspace_floating"))
-
-        (key super "minus" { adjust_window_width = -0.1; })
-        (key super "equal" { adjust_window_width = 0.1; })
-        (key super "BackSpace" { set_window_width = 0.5; })
-
-        (key super "h" (enum "focus_window_left"))
-        (key super "l" (enum "focus_window_right"))
-        (key superShift "h" (enum "move_window_left"))
-        (key superShift "l" (enum "move_window_right"))
-
-        (key super "k" (enum "focus_workspace_above"))
-        (key super "j" (enum "focus_workspace_below"))
-        (key super "grave" (enum "focus_workspace_previous"))
-        (key superShift "k" (enum "move_window_to_workspace_above"))
-        (key superShift "j" (enum "move_window_to_workspace_below"))
-
-        (key super "Escape" (enum "exit"))
-        # super+r is riot, as in the other sessions
-        (key {
-          mod4 = true;
-          ctrl = true;
-          shift = true;
-        } "r" (enum "reload_config"))
-      ];
+    # xkbcommon keysym names; mod4 is super
+    # the rest are dotnix.wm.actions, in wm.nix
+    keybindings = [
+      (key super "F11" (enum "toggle_passthrough"))
+      (key super "BackSpace" { set_window_width = 0.5; })
+      (key super "grave" (enum "focus_workspace_previous"))
+    ];
   };
 }

@@ -14,17 +14,34 @@ let
     removePrefix
     ;
   inherit (lib) types;
-  inherit (import ../types.nix { inherit lib; }) bind duplicateBinds;
+  inherit (import ../types.nix { inherit lib; })
+    actionBinds
+    bind
+    duplicateBinds
+    knownActions
+    ;
 
   cfg = config.dotnix.niri;
 
+  keyName = b: concatStringsSep "+" (b.mods ++ [ b.key ]);
+
   toBind = b: {
-    name = concatStringsSep "+" (b.mods ++ [ b.key ]);
+    name = keyName b;
     value = {
       spawn-sh = b.exec;
     }
     // lib.attrsets.optionalAttrs b.locked { _props.allow-when-locked = true; };
   };
+
+  boundActions = actionBinds config.dotnix.wm (
+    cfg.actions
+    // {
+      workspace = n: { focus-workspace = n; };
+      move-to-workspace = n: { move-window-to-workspace = n; };
+    }
+  );
+
+  allBinds = cfg.binds ++ boundActions;
 
   # "title:<text>" matches the title, anything else the app id
   toMatch =
@@ -113,6 +130,14 @@ in
       description = "Windows that open floating. Starts as dotnix.wm.rules.float.";
     };
 
+    actions = mkOption {
+      type = types.attrsOf (types.attrsOf types.anything);
+      example = {
+        quit.quit = { };
+      };
+      description = "The bind node each dotnix.wm action runs in niri; an action missing here stays unbound.";
+    };
+
     windowRules = mkOption {
       type = types.listOf (types.attrsOf types.anything);
       default = [ ];
@@ -157,9 +182,10 @@ in
   config = lib.modules.mkIf cfg.enable {
     assertions = [
       {
-        assertion = duplicateBinds cfg.binds == [ ];
-        message = "niri: bound more than once: ${lib.strings.concatStringsSep ", " (duplicateBinds cfg.binds)}";
+        assertion = duplicateBinds allBinds == [ ];
+        message = "niri: bound more than once: ${lib.strings.concatStringsSep ", " (duplicateBinds allBinds)}";
       }
+      (knownActions config.dotnix.wm "niri" cfg.actions)
     ];
 
     dotnix.niri = {
@@ -168,8 +194,62 @@ in
       inherit (config.dotnix.wm.wayland) startup binds;
       floating = config.dotnix.wm.rules.float;
 
+      actions = lib.attrsets.mapAttrs (_: lib.modules.mkDefault) (
+        {
+          quit.quit._props.skip-confirmation = true;
+          close.close-window = { };
+          fullscreen = {
+            _props.repeat = false;
+            fullscreen-window = { };
+          };
+          float = {
+            _props.repeat = false;
+            toggle-window-floating = { };
+          };
+          focus-left.focus-column-left = { };
+          focus-right.focus-column-right = { };
+          focus-down.focus-window-or-workspace-down = { };
+          focus-up.focus-window-or-workspace-up = { };
+          move-left.consume-or-expel-window-left = { };
+          move-right.consume-or-expel-window-right = { };
+          move-down.move-window-to-workspace-down._props.focus = true;
+          move-up.move-window-to-workspace-up._props.focus = true;
+          narrower.set-column-width = "-10%";
+          wider.set-column-width = "+10%";
+          # niri reloads on its own when the file changes, load-config-file
+          # is not a bind action but niri msg has it
+          reload.spawn = [
+            "niri"
+            "msg"
+            "action"
+            "load-config-file"
+          ];
+        }
+        // lib.attrsets.mergeAttrsList (
+          map
+            (d: {
+              "focus-monitor-${d}"."focus-monitor-${d}" = { };
+              "move-to-monitor-${d}"."move-column-to-monitor-${d}" = { };
+            })
+            [
+              "left"
+              "right"
+              "down"
+              "up"
+            ]
+        )
+      );
+
       settings = lib.modules.mkMerge [
-        { binds = lib.attrsets.listToAttrs (map toBind cfg.binds); }
+        {
+          binds = lib.attrsets.listToAttrs (
+            map toBind cfg.binds
+            ++ map (b: {
+              name = keyName b;
+              value = b.command;
+            }) boundActions
+          );
+        }
         (lib.modules.mkIf (shaders != { }) { animations = shaders; })
       ];
     };
