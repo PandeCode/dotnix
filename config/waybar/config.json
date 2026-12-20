@@ -6,7 +6,12 @@
   "margin-top": 6,
   "margin-left": 6,
   "margin-right": 6,
-  "modules-left": ["niri/workspaces", "niri/window"],
+  "modules-left": [
+    "custom/nixos",
+    "custom/sep#nixos",
+    "niri/workspaces",
+    "niri/window"
+  ],
   "modules-center": ["custom/lyrics"],
   "modules-right": [
     "custom/cava",
@@ -22,6 +27,15 @@
     "clock",
     "tray"
   ],
+  "custom/nixos": {
+    "format": "\uf313",
+    "tooltip": false,
+    "on-click": "rofi-menu.sh"
+  },
+  "custom/sep#nixos": {
+    "format": "<span alpha='40%'> \u2502 </span>",
+    "tooltip": false
+  },
   "niri/workspaces": {
     "format": "{icon}",
     "format-icons": {
@@ -113,7 +127,9 @@
       "warning": 20,
       "critical": 10
     },
-    "tooltip": false
+    "tooltip": false,
+    "on-scroll-up": "_tool_ctrl light up",
+    "on-scroll-down": "_tool_ctrl light down"
   },
   "battery": {
     "format": "{capacity}%<span alpha='40%'> \u2502 </span>",
@@ -121,7 +137,9 @@
       "warning": 20,
       "critical": 10
     },
-    "tooltip-format": "{timeTo}  {power:.1f}W"
+    "tooltip-format": "{timeTo}  {power:.1f}W",
+    "on-scroll-up": "_tool_ctrl light up",
+    "on-scroll-down": "_tool_ctrl light down"
   },
   "clock": {
     "format": "{:%a %d  %H:%M}",

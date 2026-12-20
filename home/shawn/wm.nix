@@ -124,6 +124,8 @@ in
       (bind [ ] "XF86TouchpadToggle" "touchpad toggle")
       (bind [ "Alt" ] "space" "rofi-run.sh")
       (bind [ "Alt" "Shift" ] "space" "rofi-run-pr.sh")
+      # the menu on the nixos logo in waybar
+      (bind [ "Super" ] "Escape" "rofi-menu.sh")
 
       (bind [ ] "XF86AudioPlay" "_tool_ctrl media toggle")
       (bind [ ] "XF86AudioNext" "_tool_ctrl media next")

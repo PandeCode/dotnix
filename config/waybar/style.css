@@ -72,6 +72,13 @@ tooltip label {
   color: @number;
 }
 
+/* the nixos logo, a click opens rofi-menu.sh. the mono font shrinks the
+ * glyph to one cell, propo draws it as big as the text */
+#custom-nixos {
+  font-family: "FantasqueSansM Nerd Font Propo", monospace;
+  color: @func;
+}
+
 #battery.charging.pre,
 #battery.plugged.pre {
   color: @ok;
