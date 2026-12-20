@@ -17,5 +17,6 @@ data_format = ascii
 ascii_max_range = 6
 EOF
 ) |
-	sed -u -e "s/;//g;$sed_expr" \
-		-e '/^▁\{12\}$/d'
+	# a silent frame becomes an empty line, which hides the block in a bar.
+	# matched on the digits: outside utf-8 a block character is 3 bytes
+	sed -u -e 's/;//g;s/^0*$//' -e "$sed_expr"
