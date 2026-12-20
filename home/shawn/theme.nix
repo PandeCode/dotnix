@@ -101,6 +101,7 @@ lib.modules.mkIf theme.enable {
       # themed by hand
       rofi.enable = false;
       neovim.enable = false;
+      waybar.enable = false;
 
       librewolf.profileNames = [ "main" ];
     };
@@ -154,6 +155,13 @@ lib.modules.mkIf theme.enable {
       return {
       ${lib.strings.concatLines (map (role: "  ${role} = '${p.${role}}',") roles)}}
     '';
+
+    # config/waybar/style.css imports it. a mode changes only this file of
+    # waybar's, so it is the one that has to tell waybar to reload
+    "waybar/palette.css" = lib.modules.mkIf config.programs.waybar.enable {
+      text = lib.strings.concatLines (map (role: "@define-color ${role} ${p.${role}};") roles);
+      onChange = "${lib.meta.getExe' pkgs.procps "pkill"} -u $USER -USR2 waybar || true";
+    };
   };
 
   # stylix has no niri target (that came from niri-flake)

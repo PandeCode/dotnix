@@ -15,12 +15,6 @@ lib.modules.mkIf osConfig.dotnix.wayland.enable {
     };
   };
 
-  programs.eww = {
-    enable = true;
-    yuckConfig = builtins.readFile ../../config/eww/eww.yuck;
-    scssConfig = builtins.readFile ../../config/eww/eww.scss;
-  };
-
   xdg.configFile = {
     "sunsetr/sunsetr.toml".source = ../../config/sunsetr/sunsetr.toml;
     "sunsetr/presets/day/sunsetr.toml".source = ../../config/sunsetr/presets/day/sunsetr.toml;

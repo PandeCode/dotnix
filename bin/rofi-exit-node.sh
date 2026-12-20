@@ -1,26 +1,35 @@
 #!/usr/bin/env bash
 # rofi-exit-node.sh: send traffic through a tailscale exit node (mullvad
-# included) by country and city, or stop. lan stays reachable either way
+# included) by country and city, or stop. lan stays reachable either way.
+# `rofi-exit-node.sh now` only prints the one in use, for the bar
 
 set -e
 
-theme=$(rofi-make-config.sh)
 status=$(tailscale status --json)
 
 menu() { rofi -dmenu -i -p "$1" -theme "$theme"; }
 
 # online exit nodes as "country<TAB>city<TAB>ip", own machines under "tailnet"
-nodes=$(jq -r '.Peer[] | select(.ExitNodeOption and .Online)
+nodes=$(jq -r '.Peer[]? | select(.ExitNodeOption and .Online)
 	| [.Location.Country // "tailnet", .Location.City // .HostName, .TailscaleIPs[0]]
 	| @tsv' <<<"$status" | sort)
 
-now=$(jq -r '.Peer[] | select(.ExitNode)
+now=$(jq -r '.Peer[]? | select(.ExitNode)
 	| "\(.Location.Country // "tailnet") \(.Location.City // .HostName)"' <<<"$status")
+
+if [[ $1 == now ]]; then
+	echo "${now:-off}"
+	exit 0
+fi
+
+theme=$(rofi-make-config.sh)
 
 use() {
 	local err
 	if err=$(tailscale set --exit-node="$1" --exit-node-allow-lan-access="$2" 2>&1); then
 		notify-send "Exit node" "$3"
+		# custom/exit in the bar reruns on signal 8, not just every 15 s
+		pkill -RTMIN+8 waybar || true
 	else
 		notify-send -u critical "Exit node" "$err"
 		exit 1

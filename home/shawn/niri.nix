@@ -27,12 +27,20 @@ in
 lib.modules.mkIf osConfig.dotnix.niri.enable {
   home.packages = [ pkgs.nirius ];
 
+  # the bar. its colors are palette.css, from theme.nix
+  programs.waybar = {
+    enable = true;
+    settings.main = builtins.fromJSON (builtins.readFile ../../config/waybar/config.json);
+    style = builtins.readFile ../../config/waybar/style.css;
+  };
+
   dotnix.niri = {
     enable = true;
 
     startup = [
       "niriusd"
       "awww-daemon -n backdrop"
+      "waybar"
     ];
 
     includes = [ "./live.kdl" ];

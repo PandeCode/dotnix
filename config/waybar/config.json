@@ -1,0 +1,122 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 26,
+  "spacing": 0,
+  "margin-top": 6,
+  "margin-left": 6,
+  "margin-right": 6,
+  "modules-left": ["niri/workspaces"],
+  "modules-center": ["niri/window"],
+  "modules-right": [
+    "custom/cava",
+    "pulseaudio#pre",
+    "pulseaudio",
+    "network#pre",
+    "network",
+    "custom/exit#pre",
+    "custom/exit",
+    "battery#pre",
+    "battery",
+    "clock",
+    "tray"
+  ],
+  "niri/workspaces": {
+    "format": "{icon}",
+    "format-icons": {
+      "focused": "\uf111",
+      "active": "\uf111",
+      "urgent": "\uf111",
+      "default": "\uf10c"
+    }
+  },
+  "niri/window": {
+    "format": "{title}",
+    "max-length": 60,
+    "separate-outputs": true,
+    "tooltip": false
+  },
+  "custom/cava": {
+    "exec": "cava.sh",
+    "restart-interval": 5,
+    "format": "{}<span alpha='40%'> \u2502 </span>",
+    "tooltip": false,
+    "on-click": "playerctl play-pause"
+  },
+  "pulseaudio#pre": {
+    "format": "{icon}",
+    "format-muted": "\uf026",
+    "format-icons": {
+      "default": ["\uf027", "\uf028"]
+    },
+    "tooltip": false,
+    "on-click": "pavucontrol"
+  },
+  "pulseaudio": {
+    "format": "{volume}%<span alpha='40%'> \u2502 </span>",
+    "format-muted": "mute<span alpha='40%'> \u2502 </span>",
+    "tooltip": false,
+    "scroll-step": 5,
+    "on-click": "pavucontrol",
+    "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle"
+  },
+  "network#pre": {
+    "format": "\uf0e8",
+    "format-wifi": "\uf1eb",
+    "format-disconnected": "\uf127",
+    "tooltip": false
+  },
+  "network": {
+    "format": "{ifname}<span alpha='40%'> \u2502 </span>",
+    "format-wifi": "{essid:.16}<span alpha='40%'> \u2502 </span>",
+    "format-disconnected": "off<span alpha='40%'> \u2502 </span>",
+    "tooltip-format-wifi": "{essid} {signalStrength}%  {ipaddr}/{cidr}",
+    "tooltip-format-ethernet": "{ifname}  {ipaddr}/{cidr}",
+    "tooltip-format-disconnected": "disconnected"
+  },
+  "custom/exit#pre": {
+    "exec": "rofi-exit-node.sh now",
+    "escape": true,
+    "interval": 15,
+    "signal": 8,
+    "format": "\uf132",
+    "tooltip": false,
+    "on-click": "rofi-exit-node.sh"
+  },
+  "custom/exit": {
+    "exec": "rofi-exit-node.sh now",
+    "escape": true,
+    "interval": 15,
+    "signal": 8,
+    "format": "{}<span alpha='40%'> \u2502 </span>",
+    "tooltip-format": "tailscale exit node",
+    "on-click": "rofi-exit-node.sh"
+  },
+  "battery#pre": {
+    "format": "{icon}",
+    "format-charging": "\uf0e7",
+    "format-plugged": "\uf0e7",
+    "format-icons": ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"],
+    "states": {
+      "warning": 20,
+      "critical": 10
+    },
+    "tooltip": false
+  },
+  "battery": {
+    "format": "{capacity}%<span alpha='40%'> \u2502 </span>",
+    "states": {
+      "warning": 20,
+      "critical": 10
+    },
+    "tooltip-format": "{timeTo}  {power:.1f}W"
+  },
+  "clock": {
+    "format": "{:%a %d  %H:%M}",
+    "tooltip-format": "<tt>{calendar}</tt>"
+  },
+  "tray": {
+    "icon-size": 16,
+    "spacing": 6
+  }
+}
