@@ -3,6 +3,8 @@
 NOTIFICATION_ID_FILE="${XDG_RUNTIME_DIR:-/tmp}/tool_ctrl_notification_id"
 APP_NAME="Tool Ctrl"
 NOTIFICATION_URGENCY="low"
+# lowest the screen goes from the down key, so it never turns off
+BRIGHTNESS_MIN=5
 
 # replaces its last notification instead of stacking new ones
 send_notification() {
@@ -13,6 +15,8 @@ send_notification() {
 	local replace_id
 
 	[[ -n $value ]] && opts+=(-h "int:value:$value")
+	# swaync swaps a notification with the same tag in place
+	opts+=(-h "string:x-canonical-private-synchronous:$title")
 	replace_id=$(cat "$NOTIFICATION_ID_FILE" 2>/dev/null)
 	[[ -n $replace_id ]] && opts+=(-r "$replace_id")
 	notify-send "${opts[@]}" "$title" "$message" >"$NOTIFICATION_ID_FILE"
@@ -97,6 +101,10 @@ handle_brightness() {
 	down)
 		brightnessctl -q -c backlight set 5%-
 		local brightness=$(brightness)
+		if ((brightness < BRIGHTNESS_MIN)); then
+			brightnessctl -q -c backlight set "$BRIGHTNESS_MIN%"
+			brightness=$(brightness)
+		fi
 		send_notification "Brightness" "Down ($brightness%)" "$brightness"
 		;;
 	*)
@@ -144,6 +152,11 @@ fi
 
 category="$1"
 action="$2"
+
+# a scroll on the bar starts many of these at once; one at a time, so
+# each reads the notification id the last one wrote
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/tool_ctrl.lock"
+flock 9
 
 case "$category" in
 key) handle_keyboard_backlight "$action" ;;

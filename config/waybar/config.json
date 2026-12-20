@@ -129,7 +129,8 @@
     },
     "tooltip": false,
     "on-scroll-up": "_tool_ctrl light up",
-    "on-scroll-down": "_tool_ctrl light down"
+    "on-scroll-down": "_tool_ctrl light down",
+    "smooth-scrolling-threshold": 2
   },
   "battery": {
     "format": "{capacity}%<span alpha='40%'> \u2502 </span>",
@@ -139,7 +140,8 @@
     },
     "tooltip-format": "{timeTo}  {power:.1f}W",
     "on-scroll-up": "_tool_ctrl light up",
-    "on-scroll-down": "_tool_ctrl light down"
+    "on-scroll-down": "_tool_ctrl light down",
+    "smooth-scrolling-threshold": 2
   },
   "clock": {
     "format": "{:%a %d  %H:%M}",
