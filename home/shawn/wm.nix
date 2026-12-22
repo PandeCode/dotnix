@@ -105,7 +105,8 @@ in
       (bind [ "Super" ] "r" "_tool_riot")
       (bind [ "Super" ] "i" "info")
       (bind [ "Super" "Ctrl" ] "c" "_tool_clip")
-      (bind [ "Super" ] "p" "_tool_search")
+      # everything in the logo menu and the tools, to find by typing
+      (bind [ "Super" ] "p" "rofi-menu.sh all")
       (bind [ "Super" "Shift" ] "c" "rofi-calc.sh")
       (bind [ "Super" "Shift" ] "e" "rofi -modi emoji -show emoji -emoji-file ${unicode}")
       (bind [ "Super" "Shift" ] "b" "rofi-rbw")
