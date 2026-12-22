@@ -82,6 +82,66 @@ let
     replace = p.error;
   };
 
+  # librewolf's own names for its colors, from
+  # chrome://global/skin/design-system/tokens-shared.css
+  librewolfColors = lib.strings.concatLines (
+    lib.attrsets.mapAttrsToList (token: color: "--${token}: ${color} !important;") {
+      # tab strip
+      toolbox-background-color = p.surface;
+      toolbox-background-color-inactive = p.surface;
+      toolbox-text-color = p.text;
+      toolbox-text-color-inactive = p.muted;
+      tab-background-color-hover = p.raised;
+      tab-background-color-selected = p.bg;
+      tab-text-color-selected = p.bright;
+
+      # address bar and the buttons around it
+      toolbar-background-color = p.bg;
+      toolbar-text-color = p.text;
+      toolbar-field-background-color = p.surface;
+      toolbar-field-background-color-focus = p.surface;
+      toolbar-field-border-color = p.border;
+      toolbar-field-border-color-focus = p.accent;
+      toolbar-field-text-color = p.text;
+      toolbar-field-text-color-focus = p.bright;
+      toolbarbutton-icon-fill = p.text;
+      toolbarbutton-icon-fill-attention = p.accent;
+      urlbar-box-background-color = p.raised;
+      urlbarview-background-color-hover = p.raised;
+      urlbarview-background-color-selected = p.raised;
+      urlbarview-text-color-selected = p.bright;
+
+      # menus and the sidebar
+      panel-background-color = p.surface;
+      panel-text-color = p.text;
+      panel-border-color = p.border;
+      panel-separator-color = p.border;
+      sidebar-background-color = p.surface;
+      sidebar-text-color = p.text;
+      sidebar-border-color = p.border;
+      chrome-content-separator-color = p.border;
+
+      # settings, the new tab page and dialogs
+      background-color-canvas = p.bg;
+      background-color-box = p.surface;
+      text-color = p.text;
+      text-color-deemphasized = p.muted;
+      border-color = p.border;
+      color-accent-primary = p.accent;
+      color-accent-primary-hover = p.accent;
+      color-accent-primary-active = p.accent;
+      color-accent-primary-selected = p.accent;
+      button-background-color = p.raised;
+      button-background-color-hover = p.border;
+      button-background-color-active = p.border;
+      button-text-color = p.text;
+      button-text-color-primary = p.bg;
+      input-background-color = p.surface;
+      input-text-color = p.text;
+    }
+    ++ [ "color-scheme: ${config.stylix.polarity} !important;" ]
+  );
+
   # the roles for scripts, prefixed so sourcing them clobbers nothing
   roles = lib.attrsets.attrNames p;
 in
@@ -118,6 +178,18 @@ lib.modules.mkIf theme.enable {
       ++ lib.attrsets.mapAttrsToList (role: color: ''set -g @c_${role} "${color}"'') tmuxColors
     )
   );
+
+  programs.librewolf.profiles.main = {
+    settings."toolkit.legacyUserProfileCustomizations.stylesheets" = true;
+    userChrome = ":root {\n${librewolfColors}}\n";
+    # not about:blank, sites use it for empty frames
+    userContent = ''
+      @-moz-document regexp("about:(?!blank|srcdoc).*") {
+      :root {
+      ${librewolfColors}}
+      }
+    '';
+  };
 
   programs.newsboat.extraConfig = lib.modules.mkBefore "color background ${c.base00}";
 

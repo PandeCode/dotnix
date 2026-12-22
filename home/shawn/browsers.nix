@@ -38,10 +38,11 @@ let
     chromium = "egpjdkipkomnmjhjmdamaniclmdlobbo";
   };
 
-  # extension shortcuts live in profile state that the browser rewrites, so
-  # they are merged in on each switch while the browser is closed (its lock is
-  # gone), and the file is only replaced when something changed
-  setShortcuts = pkgs.writeShellScript "set-shortcuts" ''
+  # extension shortcuts and chromium's theme live in profile state that the
+  # browser rewrites, so they are merged in on each switch while the browser
+  # is closed (its lock is gone), and the file is only replaced when something
+  # changed
+  setBrowserState = pkgs.writeShellScript "set-browser-state" ''
     jq=${lib.meta.getExe pkgs.jq}
     shortcuts='${builtins.toJSON config.dotnix.browsers.shortcuts}'
 
@@ -50,12 +51,12 @@ let
     merge() {
       [ -e "$1" ] || return 0
       if [ -L "$2" ] || [ -e "$2" ]; then
-        echo "shortcuts: $1 is in use, close the browser and switch again" >&2
+        echo "browsers: $1 is in use, close the browser and switch again" >&2
         return 0
       fi
       if ! "$jq" -c --argjson shortcuts "$shortcuts" "$3" "$1" > "$1.tmp"; then
         rm -f "$1.tmp"
-        echo "shortcuts: can't read $1, left alone" >&2
+        echo "browsers: can't read $1, left alone" >&2
         return 0
       fi
       if ${pkgs.diffutils}/bin/cmp -s "$1" "$1.tmp"; then
@@ -82,7 +83,8 @@ let
     # chromium: extensions.commands, keyed by platform and accelerator. it
     # won't take an extension's suggested key when the browser uses it.
     # chromium 158 keeps the keys in incognito windows even for extensions
-    # not allowed there, so ctrl+t did nothing; they're allowed once installed
+    # not allowed there, so ctrl+t did nothing; they're allowed once installed.
+    # theme 1 is "use gtk", which has the palette's colors from stylix
     chromium=$HOME/.config/chromium
     merge "$chromium/Default/Preferences" "$chromium/SingletonLock" '
       .extensions.commands //= {}
@@ -95,6 +97,7 @@ let
           | if .extensions.settings[$s.chromium] then
               .extensions.settings[$s.chromium].incognito = true
             else . end)
+      | .extensions.theme = {system_theme: 1}
     '
   '';
 
@@ -118,8 +121,8 @@ lib.modules.mkIf osConfig.dotnix.profiles.desktop.enable {
   home = {
     packages = [ browser ];
     sessionVariables.BROWSER = lib.meta.getExe browser;
-    activation.browserShortcuts = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      run ${setShortcuts}
+    activation.browserState = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      run ${setBrowserState}
     '';
   };
 

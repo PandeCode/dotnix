@@ -179,6 +179,9 @@ in
         # the foundry boot menu and the blahaj splash stay
         grub.enable = false;
         plymouth.enable = false;
+        # one color for the whole system, which chromium makes its own shades
+        # of and which overrides the gtk colors home/shawn/browsers.nix picks
+        chromium.enable = false;
       };
     };
 
