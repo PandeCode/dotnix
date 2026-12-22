@@ -85,6 +85,12 @@ let
       --fonts-proportional: var(--font);
       --fonts-monospace: var(--mono);
     }
+
+    /* the font is taller than these lines, which gave each a scrollbar */
+    .ui .text.truncate {
+      overflow-block: hidden;
+      line-height: 1.5;
+    }
   '';
 
   port = 3000;
@@ -157,10 +163,26 @@ in
       };
     };
 
-    systemd.tmpfiles.settings.forgejo-theme = lib.modules.mkIf (theme != null) {
-      "${config.services.forgejo.customDir}/public/assets/css/theme-dotnix.css"."L+".argument =
-        toString themeCss;
-    };
+    # tmpfiles won't make a link below folders of mixed owners, and it would
+    # make the missing ones as root inside forgejo's own
+    systemd.tmpfiles.settings.forgejo-theme = lib.modules.mkIf (theme != null) (
+      lib.attrsets.genAttrs
+        (map (dir: "${config.services.forgejo.customDir}/${dir}") [
+          "public"
+          "public/assets"
+          "public/assets/css"
+        ])
+        (_: {
+          d = {
+            inherit (config.services.forgejo) user group;
+            mode = "0755";
+          };
+        })
+      // {
+        "${config.services.forgejo.customDir}/public/assets/css/theme-dotnix.css"."L+".argument =
+          toString themeCss;
+      }
+    );
 
     # registers the runner with a secret made once, which it connects with
     systemd.services.forgejo-runner-register = lib.modules.mkIf cfg.runner {
