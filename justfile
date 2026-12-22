@@ -32,6 +32,11 @@ deploy host *args:
     rom build {{ flake }}#nixosConfigurations.{{ host }}.config.system.build.toplevel -- --no-link {{ nix_args }} {{ args }}
     nixos-rebuild switch --flake {{ flake }}#{{ host }} --target-host "$USER@{{ host }}" --sudo --ask-sudo-password
 
+# build hosts on github and copy them into the cache: just ci-build deck kazuha
+ci-build +hosts:
+    gh workflow run build.yml --repo PandeCode/dotnix --field hosts="{{ hosts }}"
+    @echo "follow it with: gh run watch --repo PandeCode/dotnix"
+
 # build the live system, into result/iso/
 iso *args:
     rom build {{ flake }}#nixosConfigurations.iso.config.system.build.isoImage -- {{ nix_args }} {{ args }}

@@ -13,7 +13,11 @@ in
       beszel.enable = true;
       books.enable = true;
       builder.enable = true;
-      cache.enable = true;
+      cache = {
+        enable = true;
+        # what the build workflow builds comes here
+        upload = true;
+      };
       code.enable = true;
       compute.enable = true;
       config.enable = true;

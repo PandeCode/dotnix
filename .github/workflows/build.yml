@@ -1,0 +1,122 @@
+name: "Build"
+
+# builds the hosts asked for and copies each system into firefly's store over
+# the tailnet, so cache.<domain> has it before the machine switches. started
+# with `just ci-build <host>...`. charon is only read from: its free space
+# can't hold whole systems
+on:
+  workflow_dispatch:
+    inputs:
+      hosts:
+        description: "Hosts to build, separated by spaces"
+        required: true
+        default: "kazuha"
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  hosts:
+    runs-on: ubuntu-latest
+    outputs:
+      hosts: ${{ steps.hosts.outputs.hosts }}
+    steps:
+      - name: Hosts
+        id: hosts
+        env:
+          HOSTS: ${{ inputs.hosts }}
+        run: |
+          set -euo pipefail
+          for host in $HOSTS; do
+            [[ $host =~ ^[a-z0-9-]+$ ]] || { echo "not a host name: $host" >&2; exit 1; }
+          done
+          echo "hosts=$(jq -cn --arg hosts "$HOSTS" '$hosts | split(" ") | map(select(. != ""))')" >>"$GITHUB_OUTPUT"
+
+  build:
+    needs: hosts
+    runs-on: ubuntu-latest
+    # its secrets are only handed to runs from main
+    environment: firefly
+    permissions:
+      contents: read
+      # for the tailnet login, which trusts github's token for this
+      # environment instead of a stored key
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        host: ${{ fromJSON(needs.hosts.outputs.hosts) }}
+    steps:
+      # a system doesn't fit next to everything the runner comes with
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache
+          df -h /
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@13d8dd58da0234aa297dedd986986ccb8e7f3e24 # v31.11.1
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            accept-flake-config = true
+
+      - name: Setup Cachix
+        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
+        with:
+          name: charon
+          skipPush: true
+
+      - name: Build
+        id: build
+        env:
+          HOST: ${{ matrix.host }}
+        run: |
+          set -euo pipefail
+          system=$(nix build --no-link --print-out-paths --keep-going \
+            ".#nixosConfigurations.$HOST.config.system.build.toplevel")
+          echo "system=$system" >>"$GITHUB_OUTPUT"
+
+      # firefly takes only paths with this signature
+      - name: Sign
+        env:
+          SYSTEM: ${{ steps.build.outputs.system }}
+          NIX_KEY: ${{ secrets.NIX_KEY }}
+        run: |
+          set -euo pipefail
+          key=$(mktemp)
+          printf '%s\n' "$NIX_KEY" >"$key"
+          nix store sign --recursive --key-file "$key" "$SYSTEM"
+          rm -f "$key"
+
+      - name: Join the tailnet
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:ci
+          ping: firefly
+
+      # as nixci, who can only talk to the nix daemon. firefly fetches what
+      # cache.nixos.org has itself, so only what was built here is uploaded
+      - name: Copy to firefly
+        env:
+          SYSTEM: ${{ steps.build.outputs.system }}
+          SSH_KEY: ${{ secrets.FIREFLY_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          printf '%s\n' "$SSH_KEY" >"$dir/key"
+          chmod 600 "$dir/key"
+          echo "firefly $(cat keys/hosts/firefly.pub)" >"$dir/known_hosts"
+          export NIX_SSHOPTS="-i $dir/key -o UserKnownHostsFile=$dir/known_hosts -o IdentitiesOnly=yes"
+          nix copy --substitute-on-destination --to ssh-ng://nixci@firefly "$SYSTEM"
+          echo "copied $SYSTEM" >>"$GITHUB_STEP_SUMMARY"

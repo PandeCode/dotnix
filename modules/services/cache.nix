@@ -1,5 +1,6 @@
 # cache.<domain>: this machine's nix store as a signed binary cache, so the
-# other machines download what it has built instead of building it again
+# other machines download what it has built instead of building it again.
+# with `upload`, github actions copies the hosts it builds into it too
 {
   config,
   lib,
@@ -20,6 +21,14 @@ let
   # `nix-store --generate-binary-cache-key cache.<domain>-1 secret public`
   key = "${self}/keys/nix-cache";
   publicKey = lib.strings.trim (builtins.readFile key);
+
+  # the build workflow logs in with keys/ci/ssh.pub and signs what it copies
+  # with the secret half of keys/ci/nix. kept out of keys/*.pub, which may
+  # log in as dotnix.user
+  ci = "nixci";
+  ciSsh = "${self}/keys/ci/ssh.pub";
+  ciKey = "${self}/keys/ci/nix";
+  ciKeys = builtins.pathExists ciSsh && builtins.pathExists ciKey;
 in
 
 {
@@ -31,6 +40,12 @@ in
       default = null;
       description = "The secret half of the key in keys/nix-cache, read at run time, so a secret's path. Unsigned paths are refused by the other machines.";
     };
+
+    upload = mkEnableOption ''
+      the build workflow copying hosts into this store over the tailnet, as
+      ${ci}. It is not a trusted nix user, so only paths signed with
+      keys/ci/nix get in, and its key can do nothing but talk to the nix daemon
+    '';
   };
 
   config = mkMerge [
@@ -60,6 +75,33 @@ in
         };
       };
     })
+
+    (mkIf (cfg.enable && cfg.upload && ciKeys) {
+      users = {
+        users.${ci} = {
+          isSystemUser = true;
+          group = ci;
+          # nix-daemon --stdio runs in it
+          useDefaultShell = true;
+          openssh.authorizedKeys.keys = [
+            ''restrict,command="${config.nix.package}/bin/nix-daemon --stdio" ${lib.strings.fileContents ciSsh}''
+          ];
+        };
+        groups.${ci} = { };
+      };
+
+      services.openssh.settings.AllowUsers = [ ci ];
+      nix.settings.extra-trusted-public-keys = [ (lib.strings.trim (builtins.readFile ciKey)) ];
+    })
+
+    {
+      assertions = [
+        {
+          assertion = cfg.upload -> cfg.enable && ciKeys;
+          message = "dotnix.services.cache.upload: needs cache.enable, keys/ci/ssh.pub and keys/ci/nix.";
+        }
+      ];
+    }
 
     # every other machine that trusts the home CA uses it
     (mkIf (!cfg.enable && config.dotnix.home.ca != null && builtins.pathExists key) {
