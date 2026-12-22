@@ -126,6 +126,7 @@ in
       anime4k
       nsxiv
       pqiv
+      spotifast
       vlc
     ];
   };

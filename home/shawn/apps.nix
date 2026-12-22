@@ -153,6 +153,7 @@ lib.modules.mkIf osConfig.dotnix.profiles.apps.enable {
     pscircle
     qbittorrent-enhanced-nox
     raddebugger
+    remmina
     rnote
     signal-desktop
     silicon

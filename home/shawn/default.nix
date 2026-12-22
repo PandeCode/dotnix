@@ -13,6 +13,7 @@
     ./mail.nix
     ./media.nix
     ./modes.nix
+    ./navidrome.nix
     ./niri.nix
     ./river.nix
     ./shell.nix
