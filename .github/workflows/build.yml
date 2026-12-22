@@ -2,8 +2,8 @@ name: "Build"
 
 # builds the hosts asked for and copies each system into firefly's store over
 # the tailnet, so cache.<domain> has it before the machine switches. started
-# with `just ci-build <host>...`. charon is only read from: its free space
-# can't hold whole systems
+# with `just ci-build <host>...`. what firefly has already is downloaded, not
+# built again. charon is only read from: its free space can't hold whole systems
 on:
   workflow_dispatch:
     inputs:
@@ -74,6 +74,29 @@ jobs:
           name: charon
           skipPush: true
 
+      - name: Join the tailnet
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:ci
+          ping: firefly
+
+      # as nixci, who can only talk to the nix daemon. the key and host key go
+      # in the url, since the runner's own nix daemon opens the connection
+      - name: Reach firefly's store
+        env:
+          SSH_KEY: ${{ secrets.FIREFLY_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          key="$RUNNER_TEMP/firefly"
+          (umask 077 && printf '%s\n' "$SSH_KEY" >"$key")
+          host=$(base64 -w0 keys/hosts/firefly.pub)
+          echo "STORE=ssh-ng://nixci@firefly?ssh-key=$key&base64-ssh-public-host-key=$host" >>"$GITHUB_ENV"
+
+      # whatever firefly has already is downloaded from it. what it built
+      # itself carries no signature, hence trusted; the public caches have a
+      # lower priority number, so they are asked first
       - name: Build
         id: build
         env:
@@ -81,6 +104,7 @@ jobs:
         run: |
           set -euo pipefail
           system=$(nix build --no-link --print-out-paths --keep-going \
+            --option extra-substituters "$STORE&trusted=true&priority=60" \
             ".#nixosConfigurations.$HOST.config.system.build.toplevel")
           echo "system=$system" >>"$GITHUB_OUTPUT"
 
@@ -96,27 +120,12 @@ jobs:
           nix store sign --recursive --key-file "$key" "$SYSTEM"
           rm -f "$key"
 
-      - name: Join the tailnet
-        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
-        with:
-          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          audience: ${{ secrets.TS_AUDIENCE }}
-          tags: tag:ci
-          ping: firefly
-
-      # as nixci, who can only talk to the nix daemon. firefly fetches what
-      # cache.nixos.org has itself, so only what was built here is uploaded
+      # firefly fetches what cache.nixos.org has itself, so only what was
+      # built here is uploaded
       - name: Copy to firefly
         env:
           SYSTEM: ${{ steps.build.outputs.system }}
-          SSH_KEY: ${{ secrets.FIREFLY_SSH_KEY }}
         run: |
           set -euo pipefail
-          dir=$(mktemp -d)
-          trap 'rm -rf "$dir"' EXIT
-          printf '%s\n' "$SSH_KEY" >"$dir/key"
-          chmod 600 "$dir/key"
-          echo "firefly $(cat keys/hosts/firefly.pub)" >"$dir/known_hosts"
-          export NIX_SSHOPTS="-i $dir/key -o UserKnownHostsFile=$dir/known_hosts -o IdentitiesOnly=yes"
-          nix copy --substitute-on-destination --to ssh-ng://nixci@firefly "$SYSTEM"
+          nix copy --substitute-on-destination --to "$STORE" "$SYSTEM"
           echo "copied $SYSTEM" >>"$GITHUB_STEP_SUMMARY"
