@@ -6,10 +6,10 @@ nix_args := "--keep-going --accept-flake-config"
 default:
     @just --list --unsorted
 
-# with the private flake here, it is the one that builds this machine
+# when the private flake has this machine, it is the one that builds it
 [private]
 guard:
-    @if [ -d ~/dotnix-private ] && [ "{{ flake }}" != "$HOME/dotnix-private" ]; then echo "this machine is built from ~/dotnix-private; run it there, or just switch-local there to try this clone" >&2; exit 1; fi
+    @if [ -d ~/dotnix-private/hosts/$(hostname) ] && [ "{{ flake }}" != "$HOME/dotnix-private" ]; then echo "this machine is built from ~/dotnix-private; run it there, or just switch-local there to try this clone" >&2; exit 1; fi
 
 # build this machine and switch to it
 switch *args: guard

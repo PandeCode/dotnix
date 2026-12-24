@@ -6,7 +6,7 @@
 }:
 
 let
-  inherit (osConfig.dotnix) flakePath;
+  inherit (osConfig.dotnix) flakePath privatePath;
 
   # these print through bat, as functions so typed arguments reach them
   paged = {
@@ -210,6 +210,7 @@ in
       ".git/safe/../../bin"
       "$GOPATH/bin"
       "$HOME/.npm-packages/bin"
+      "${privatePath}/bin"
     ];
   };
 }

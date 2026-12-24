@@ -9,6 +9,7 @@
     # keep-sorted start
     ./mounts.nix
     ./nix.nix
+    ./private.nix
     ./secrets.nix
     ./upgrade.nix
     ./users.nix

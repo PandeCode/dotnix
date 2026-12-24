@@ -20,5 +20,12 @@ in
       defaultText = lib.literalExpression ''"<home of dotnix.user>/dotnix"'';
       description = "Where this repo is cloned, for configs linked outside the store.";
     };
+
+    privatePath = mkOption {
+      type = types.str;
+      default = "${config.users.users.${config.dotnix.user}.home}/dotnix-private";
+      defaultText = lib.literalExpression ''"<home of dotnix.user>/dotnix-private"'';
+      description = "Where dotnix-private is cloned. Its bin/ is on the PATH.";
+    };
   };
 }

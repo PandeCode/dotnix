@@ -23,8 +23,8 @@ in
 
     flake = lib.options.mkOption {
       type = lib.types.str;
-      default = "${home}/dotnix-private";
-      defaultText = lib.literalExpression ''"<home of dotnix.user>/dotnix-private"'';
+      default = config.dotnix.privatePath;
+      defaultText = lib.literalExpression "config.dotnix.privatePath";
       description = "The clone of the private flake this machine is built from.";
     };
 

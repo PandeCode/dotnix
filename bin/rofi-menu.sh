@@ -102,10 +102,10 @@ modes() {
 }
 
 # just switch in a terminal that stays open to show how it went. a machine
-# with the private flake is built from there, like the guard in the justfile
+# the private flake has is built from there, like the guard in the justfile
 rebuild() {
 	local flake=${DOTFILES:-$HOME/dotnix}
-	[[ -d $HOME/dotnix-private ]] && flake=$HOME/dotnix-private
+	[[ -d $HOME/dotnix-private/hosts/$(hostname) ]] && flake=$HOME/dotnix-private
 	# bash
 	exec "${TERMINAL:-xterm}" -e bash -c "just --justfile ${flake@Q}/justfile switch; read -rsn1 -p 'any key closes this'"
 }
