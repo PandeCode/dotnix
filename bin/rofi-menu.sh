@@ -122,6 +122,7 @@ nixpkgs() { search $'\U000f1105' nixpkgs "https://search.nixos.org/packages?chan
 options() { search $'\U000f13b0' options "https://home-manager-options.extranix.com/?release=master&query="; }
 github() { search $'\U000f02a4' github "https://github.com/search?type=repositories&q="; }
 youtube() { search $'\U000f05c3' youtube "https://www.youtube.com/results?search_query="; }
+firefly_vpn() { exec rofi-exit-node.sh firefly; }
 libraries() { exec flib --rofi -theme "$theme"; }
 
 clip() {
@@ -178,6 +179,7 @@ item machine $'\U000f0425' session "lock, suspend, log out, reboot, power off" s
 item machine $'\U000f05a9' wifi "networks" rofi-wifi-menu
 has rofi-bluetooth && item machine $'\U000f00af' bluetooth "devices" rofi-bluetooth
 item machine $'\U000f01e7' "exit node" "tailscale and mullvad vpn, by country" rofi-exit-node.sh
+[[ $HOSTNAME == firefly ]] || item machine $'\U000f01e7' "firefly vpn" "its exit node, for a while" firefly_vpn
 item machine $'\U000f057e' audio "outputs, inputs, streams, mute" rofi-pulse.sh
 item machine $'\U000f050e' mode "other versions of this home" modes
 item machine $'\U000f1323' rebuild "just switch in a terminal" rebuild

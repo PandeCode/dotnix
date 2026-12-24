@@ -52,6 +52,19 @@
     ];
   };
 
+  # `rofi-exit-node.sh firefly` on another machine puts it on a vpn for a
+  # while: no sudo, replies through the node get past the firewall, and the
+  # timer that ends it outlives the ssh login. a reboot loses that timer, so
+  # every start clears the exit node
+  services.tailscale = {
+    useRoutingFeatures = "client";
+    extraSetFlags = [
+      "--operator=shawn"
+      "--exit-node="
+    ];
+  };
+  users.users.shawn.linger = true;
+
   programs.libys.enable = false;
 
   # the second drive: music, backups, anything big. nofail, so a dead drive
