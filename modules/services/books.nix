@@ -14,6 +14,7 @@ let
   inherit (config.dotnix.home) theme;
 
   cfg = config.dotnix.services.books;
+  inherit (config.dotnix.services) novels;
   kavita = config.services.kavita;
 
   port = 8087;
@@ -115,11 +116,11 @@ let
     }
   '';
 
-  library = builtins.toJSON {
-    name = "Books";
-    # epub metadata, then the folder names
-    type = 2;
-    folders = [ cfg.folder ];
+  # its LibraryType: 2 is books, 4 is light novels, which are told apart by
+  # volume instead of by title
+  library = name: type: folder: fileGroupTypes: {
+    inherit name type fileGroupTypes;
+    folders = [ folder ];
     folderWatching = true;
     includeInDashboard = true;
     includeInSearch = true;
@@ -127,17 +128,24 @@ let
     manageReadingLists = true;
     allowScrobbling = false;
     allowMetadataMatching = false;
+    # epub metadata, then the folder names
     enableMetadata = true;
+    # mangabaka, for matching, which is off. it makes no library without one
+    metadataProvider = 3;
+    excludePatterns = [ ];
+    defaultLanguage = "";
+  };
+
+  libraries = [
     # archives, epub, pdf, images
-    fileGroupTypes = [
+    (library "Books" 2 cfg.folder [
       1
       2
       3
       4
-    ];
-    excludePatterns = [ ];
-    defaultLanguage = "";
-  };
+    ])
+  ]
+  ++ lib.lists.optional novels.enable (library "Light Novels" 4 novels.folder [ 2 ]);
 
   # kavita has no setup but its own api: the first user, the library, the
   # theme and its settings
@@ -182,9 +190,12 @@ let
         install -m 640 -o ${kavita.user} -g ${kavita.user} ${css} ${kavita.dataDir}/config/themes/dotnix.css
       ''}
 
-      if [ "$(get Library/libraries | jq length)" = 0 ]; then
-        post Library/create '${library}'
-      fi
+      # known by their folders, so you can rename them
+      get Library/libraries | jq -c --argjson want ${lib.strings.escapeShellArg (builtins.toJSON libraries)} '
+        [.[].folders[]] as $have | $want[] | select(.folders[0] | IN($have[]) | not)
+      ' | while read -r library; do
+        post Library/create "$library"
+      done
 
       # no anonymous stats to kavita's servers. folder watching is off for the
       # whole server out of the box, which overrides the library's switch
@@ -261,7 +272,7 @@ in
     # yours to fill, kavita's to read
     systemd.tmpfiles.rules = [ "d ${cfg.folder} 2770 ${user} users -" ];
     users.users.${kavita.user}.extraGroups = [ "users" ];
-    systemd.services.kavita.unitConfig.RequiresMountsFor = [ cfg.folder ];
+    systemd.services.kavita.unitConfig.RequiresMountsFor = lib.lists.concatMap (l: l.folders) libraries;
 
     dotnix = {
       home.sites.books = { inherit port; };

@@ -57,6 +57,12 @@ let
   byPort = lib.lists.groupBy' (names: name: names ++ [ name ]) [ ] (
     name: toString cfg.sites.${name}.port
   ) (lib.lists.filter (name: cfg.sites.${name}.port != null) (lib.attrsets.attrNames cfg.sites));
+
+  # browsers say where a call comes from, apps send neither header
+  refuseOthers = name: ''
+    @elsewhere `path('/api', '/api/*') && (header({'Sec-Fetch-Site': ['cross-site', 'same-site']}) || (header({'Origin': '*'}) && !header({'Origin': 'https://${name}.${cfg.domain}'})))`
+    respond @elsewhere 403
+  '';
 in
 
 {
@@ -122,6 +128,8 @@ in
             };
 
             protect = mkEnableOption "letting in only your own devices, for apps with no login of their own";
+
+            ownPages = mkEnableOption "answering /api only to its own page and to apps, for servers that let any website in your browser call them";
 
             user = mkOption {
               type = types.nullOr types.str;
@@ -246,6 +254,7 @@ in
             extraConfig = ''
               tls internal
               ${lib.strings.optionalString (signsIn site) (signIn site)}
+              ${lib.strings.optionalString site.ownPages (refuseOthers name)}
               ${site.extraConfig}
             ''
             + (

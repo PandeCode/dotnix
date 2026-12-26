@@ -20,16 +20,19 @@
     ./firefox.nix
     ./forgejo.nix
     ./home.nix
+    ./manga.nix
     ./money.nix
     ./navidrome.nix
     ./news.nix
     ./notify.nix
+    ./novels.nix
     ./ntfy.nix
     ./office.nix
     ./papers.nix
     ./pdf.nix
     ./photos.nix
     ./read.nix
+    ./sandbox.nix
     ./screen.nix
     ./search.nix
     ./syncthing.nix

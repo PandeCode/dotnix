@@ -99,9 +99,11 @@ let
     files = "gtsteffaniak/filebrowser";
     firefox = "mozilla-services/syncstorage-rs";
     forgejo = "codeberg:forgejo/forgejo";
+    manga = "Suwayomi/Suwayomi-Server";
     money = "simonmichael/hledger";
     navidrome = "navidrome/navidrome";
     news = "miniflux/v2";
+    novels = "lncrawl/lightnovel-crawler";
     ntfy = "binwiederhier/ntfy";
     office = "ONLYOFFICE/DocumentServer";
     papers = "paperless-ngx/paperless-ngx";

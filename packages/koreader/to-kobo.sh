@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# koreader-to-kobo [mount]: puts the paperless plugin, the certificate patch
-# and the home CA on a kobo, by default the one mounted for you
+# koreader-to-kobo [mount]: puts the paperless and suwayomi plugins, the
+# certificate patch and the home CA on a kobo, by default the one mounted for
+# you
 set -euo pipefail
 
 target=${1:-/run/media/$USER/KOBOeReader}/.adds/koreader

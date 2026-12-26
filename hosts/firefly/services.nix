@@ -53,12 +53,14 @@ in
         enable = true;
         runner = true;
       };
+      manga.enable = true;
       money.enable = true;
       navidrome.enable = true;
       news = {
         enable = true;
         inherit feeds;
       };
+      novels.enable = true;
       ntfy.enable = true;
       office.enable = true;
       papers.enable = true;

@@ -8,7 +8,8 @@
 }:
 
 let
-  inherit (self.packages.${pkgs.stdenv.hostPlatform.system}) koreader scripts;
+  inherit (self.packages.${pkgs.stdenv.hostPlatform.system}) scripts;
+  koreader = pkgs.callPackage ../../packages/koreader/package.nix { };
 
   rofi = pkgs.symlinkJoin {
     name = "rofi";
@@ -99,6 +100,7 @@ lib.modules.mkIf osConfig.dotnix.profiles.desktop.enable {
     rofi-wifi-menu
   ]
   ++ lib.lists.optional osConfig.services.blueman.enable pkgs.rofi-bluetooth
-  # with the paperless plugin; koreader-to-kobo puts it on the kobo too
+  # with the paperless and suwayomi plugins; koreader-to-kobo puts them on
+  # the kobo too
   ++ [ koreader ];
 }
