@@ -90,6 +90,21 @@ let
       '';
   };
 
+  # the page's address comes from its name
+  refresh = pkgs.writeShellApplication {
+    name = "dashboard-refresh";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.curl
+    ];
+    text = ''
+      # it may still be starting
+      while sleep 5; do
+        curl -s -o /dev/null http://127.0.0.1:${toString glancePort}/api/pages/${lib.strings.toLower config.networking.hostName}/content/ || true
+      done
+    '';
+  };
+
   # where each service announces its releases
   repos = {
     atuin = "atuinsh/atuin";
@@ -277,7 +292,8 @@ in
                     {
                       type = "monitor";
                       title = "Sites";
-                      cache = "1m";
+                      # status.<domain> looks every minute and tells ntfy
+                      cache = "5m";
                       sites = lib.attrsets.mapAttrsToList (
                         name: site:
                         {
@@ -395,6 +411,21 @@ in
           ];
           alerts = lib.lists.optional ntfy { type = "ntfy"; };
         }) (lib.attrsets.filterAttrs (_: site: site.checked) home.sites);
+      };
+    };
+
+    # glance only checks sites and feeds when someone opens the page, and shows
+    # nothing until the slowest has answered. this opens it all the time, so
+    # you find it ready
+    systemd.services.dashboard-refresh = {
+      description = "Keep the start page ready";
+      wantedBy = [ "glance.service" ];
+      after = [ "glance.service" ];
+      partOf = [ "glance.service" ];
+      serviceConfig = {
+        DynamicUser = true;
+        Restart = "always";
+        ExecStart = lib.meta.getExe refresh;
       };
     };
 
