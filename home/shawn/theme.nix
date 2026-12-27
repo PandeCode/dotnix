@@ -152,9 +152,9 @@ lib.modules.mkIf theme.enable {
     polarity = "dark";
     icons = {
       enable = true;
-      package = pkgs.arc-icon-theme;
-      dark = "Arc-Dark";
-      light = "Arc";
+      package = pkgs.papirus-icon-theme;
+      dark = "Papirus-Dark";
+      light = "Papirus-Light";
     };
 
     targets = {
