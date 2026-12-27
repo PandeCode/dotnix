@@ -12,7 +12,22 @@ let
 in
 
 lib.modules.mkIf cfg.enable {
-  programs.mangohud.enable = true;
+  programs = {
+    mangohud.enable = true;
+
+    # a module so stylix themes it, the rest of its settings stay its own
+    prismlauncher = {
+      enable = cfg.minecraft;
+      package = pkgs.prismlauncher.override {
+        jdks = with pkgs; [
+          temurin-jre-bin-8
+          temurin-jre-bin-17
+          temurin-jre-bin-21
+          temurin-jre-bin-25
+        ];
+      };
+    };
+  };
 
   # only the colors: the hud keeps its size and see-through background
   stylix.targets.mangohud = {
@@ -31,16 +46,6 @@ lib.modules.mkIf cfg.enable {
       winetricks
     ]
     ++ optionals cfg.epic [ heroic ]
-    ++ optionals cfg.minecraft [
-      (prismlauncher.override {
-        jdks = [
-          temurin-jre-bin-8
-          temurin-jre-bin-17
-          temurin-jre-bin-21
-          temurin-jre-bin-25
-        ];
-      })
-    ]
     ++ optionals cfg.osu [ osu-lazer-bin ]
     ++ optionals cfg.ps2 [ pcsx2 ]
     ++ optionals cfg.switch [ eden ]

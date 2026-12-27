@@ -85,6 +85,13 @@ lib.modules.mkIf osConfig.dotnix.profiles.apps.enable {
       settings.startup-message-capture = false;
     };
 
+    # activation writes the stylix theme and fonts into settings.json and
+    # leaves the rest of it, and the extensions installed by hand, alone
+    vscodium = {
+      enable = true;
+      profiles.default.mutableUserSettings = true;
+    };
+
     lf.enable = true;
     ranger.enable = true;
     xplr.enable = true;
@@ -162,7 +169,6 @@ lib.modules.mkIf osConfig.dotnix.profiles.apps.enable {
     statix
     typst
     vimb
-    vscodium
     webex
     xdg-utils
     zoom-us
