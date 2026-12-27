@@ -129,7 +129,7 @@ lib.modules.mkIf osConfig.dotnix.i3.enable {
             activeWorkspace = {
               border = p.dim;
               background = p.raised;
-              text = p.text;
+              inherit (p) text;
             };
             inactiveWorkspace = {
               border = p.raised;
