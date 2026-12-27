@@ -227,7 +227,7 @@ in
         exec_before = "disable_notifications.sh";
         exec_after = "enable_notifications.sh";
         chooser_type = "simple";
-        chooser_cmd = "${lib.meta.getExe pkgs.slurp} -f 'Monitor: %o' -or";
+        chooser_cmd = "pick-region -f 'Monitor: %o' -or";
       };
 
       programs.nautilus-open-any-terminal = {

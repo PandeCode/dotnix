@@ -30,7 +30,7 @@ file="$dir/$(date +%Y-%m-%d_%H-%M-%S).mp4"
 
 if [[ -n ${WAYLAND_DISPLAY:-} ]]; then
 	if [[ $mode == area ]]; then
-		geometry=$(slurp) || exit 0
+		geometry=$(pick-region) || exit 0
 		wf-recorder --audio -g "$geometry" -f "$file" &>/dev/null &
 	else
 		# wf-recorder asks on the terminal when there is more than one output
@@ -39,7 +39,8 @@ if [[ -n ${WAYLAND_DISPLAY:-} ]]; then
 	fi
 else
 	if [[ $mode == area ]]; then
-		read -r x y width height < <(slop -f "%x %y %w %h") || exit 0
+		geometry=$(pick-region -f "%x %y %w %h") || exit 0
+		read -r x y width height <<<"$geometry"
 	else
 		x=0 y=0
 		read -r width height < <(xdpyinfo | awk '/dimensions/ { split($2, size, "x"); print size[1], size[2] }')

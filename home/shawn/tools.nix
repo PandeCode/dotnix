@@ -15,11 +15,17 @@ let
       inherit name runtimeInputs;
       text = builtins.readFile ./scripts/${name}.sh;
     };
+
+  pick-region = tool "pick-region" [
+    pkgs.slop
+    pkgs.slurp
+  ];
 in
 
 lib.modules.mkIf osConfig.dotnix.profiles.desktop.enable {
   home.packages = with pkgs; [
     c-tools
+    pick-region
     scripts
 
     (tool "clipocr" [
@@ -27,8 +33,8 @@ lib.modules.mkIf osConfig.dotnix.profiles.desktop.enable {
       grim
       libnotify
       maim
+      pick-region
       scripts
-      slurp
       (tesseract.override { enableLanguages = [ "eng" ]; })
     ])
 
@@ -58,9 +64,8 @@ lib.modules.mkIf osConfig.dotnix.profiles.desktop.enable {
       gawk
       jq
       libnotify
+      pick-region
       procps
-      slop
-      slurp
       wf-recorder
       wl-clipboard
       wlr-randr
@@ -73,7 +78,7 @@ lib.modules.mkIf osConfig.dotnix.profiles.desktop.enable {
       grim
       libnotify
       maim
-      slurp
+      pick-region
       wl-clipboard
       xclip
     ])

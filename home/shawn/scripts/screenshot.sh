@@ -22,8 +22,8 @@ file="$dir/${weekday}_$day${suffix}_$time.png"
 
 if [[ -n ${WAYLAND_DISPLAY:-} ]]; then
 	if [[ $mode == area ]]; then
-		# escape in slurp cancels: take nothing
-		geometry=$(slurp) || exit 0
+		# escape cancels: take nothing
+		geometry=$(pick-region) || exit 0
 		grim -g "$geometry" "$file"
 	else
 		grim "$file"
@@ -31,7 +31,8 @@ if [[ -n ${WAYLAND_DISPLAY:-} ]]; then
 	wl-copy --type image/png <"$file"
 else
 	if [[ $mode == area ]]; then
-		maim --select --hidecursor "$file" || exit 0
+		geometry=$(pick-region) || exit 0
+		maim --hidecursor --geometry "$geometry" "$file"
 	else
 		maim --hidecursor "$file"
 	fi

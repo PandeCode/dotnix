@@ -17,11 +17,12 @@ image=$tmp/ocr.png
 if [[ $mode == clip ]]; then
 	csoi "$image" >/dev/null
 elif [[ -n ${WAYLAND_DISPLAY:-} ]]; then
-	# escape in slurp cancels: read nothing
-	geometry=$(slurp) || exit 0
+	# escape cancels: read nothing
+	geometry=$(pick-region) || exit 0
 	grim -g "$geometry" "$image"
 else
-	maim --select --hidecursor "$image" || exit 0
+	geometry=$(pick-region) || exit 0
+	maim --hidecursor --geometry "$geometry" "$image"
 fi
 
 text=$(tesseract "$image" - -l eng)
