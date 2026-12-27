@@ -171,6 +171,30 @@ lib.modules.mkIf theme.enable {
       waybar.enable = false;
       swaync.enable = false;
 
+      # stylix uses the function blue for the accent and mauve for warnings
+      gtk.extraCss = ''
+        @define-color accent_color ${p.accent};
+        @define-color accent_bg_color ${p.accent};
+        @define-color warning_color ${p.warn};
+        @define-color warning_bg_color ${p.warn};
+        /* gtk4 without libadwaita. gtk3 skips it with a warning */
+        :root {
+          --accent-bg-color: ${p.accent};
+          --accent-color: ${p.accent};
+          --warning-color: ${p.warn};
+        }
+
+        * { border-radius: 0; }
+        /* round is what tells them from checkboxes */
+        radio { border-radius: 100%; }
+      '';
+
+      # kvantum's focus and selection
+      qt.colors.override = {
+        base0D-hex = lib.strings.removePrefix "#" p.accent;
+        base0E-hex = lib.strings.removePrefix "#" p.accent;
+      };
+
       librewolf.profileNames = [ "main" ];
     };
   };
@@ -270,6 +294,38 @@ lib.modules.mkIf theme.enable {
       '';
       onChange = reloadWaybar;
     };
+  };
+
+  # the password prompt
+  xdg.configFile."hypr/hyprtoolkit.conf" = lib.modules.mkIf osConfig.dotnix.wayland.enable {
+    text =
+      let
+        rgb = color: "rgb(${lib.strings.removePrefix "#" color})";
+        size = config.stylix.fonts.sizes.popups;
+      in
+      lib.generators.toKeyValue { } {
+        background = rgb p.bg;
+        base = rgb p.surface;
+        # borders and the details box, which has dimmed text on it
+        alternate_base = rgb p.raised;
+        text = rgb p.text;
+        # only drawn on the accent
+        bright_text = rgb p.bg;
+        link_text = rgb p.accent;
+        accent = rgb p.accent;
+        accent_secondary = rgb p.accent;
+        rounding_large = 0;
+        rounding_small = 0;
+
+        font_family = config.stylix.fonts.sansSerif.name;
+        font_family_monospace = mono;
+        font_size = size;
+        small_font_size = size - 1;
+        h1_size = size + 8;
+        h2_size = size + 4;
+        h3_size = size + 2;
+        icon_theme = config.gtk.iconTheme.name;
+      };
   };
 
   # the x11 popups, picked by name in modules/profiles/desktop.nix. gtk draws
