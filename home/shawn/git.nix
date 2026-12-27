@@ -132,7 +132,10 @@
 
     lazygit = {
       enable = true;
-      settings.gui.nerdFontsVersion = "3";
+      settings.gui = {
+        nerdFontsVersion = "3";
+        border = "single";
+      };
     };
   };
 }

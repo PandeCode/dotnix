@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 
 main_menu() {
-	echo -e "🔊 Set Output\n🎤 Set Input\n📶 Manage Streams\n🔇 Mute/Unmute"
+	printf '%s\n' $'\U000f057e Set Output' $'\U000f036c Set Input' \
+		$'\U000f062e Manage Streams' $'\U000f075f Mute/Unmute'
 }
 
 output_menu() {
@@ -50,19 +51,19 @@ handle_mute() {
 main() {
 	choice=$(main_menu | rofi -dmenu -p "PulseAudio Menu")
 	case "$choice" in
-	"🔊 Set Output")
+	$'\U000f057e Set Output')
 		selected=$(output_menu | rofi -dmenu -p "Select Output")
 		handle_output "$selected"
 		;;
-	"🎤 Set Input")
+	$'\U000f036c Set Input')
 		selected=$(input_menu | rofi -dmenu -p "Select Input")
 		handle_input "$selected"
 		;;
-	"📶 Manage Streams")
+	$'\U000f062e Manage Streams')
 		selected=$(streams_menu | rofi -dmenu -p "Select Stream")
 		[ -n "$selected" ] && handle_stream "$selected"
 		;;
-	"🔇 Mute/Unmute")
+	$'\U000f075f Mute/Unmute')
 		selected=$(mute_menu | rofi -dmenu -p "Mute Options")
 		handle_mute "$selected"
 		;;

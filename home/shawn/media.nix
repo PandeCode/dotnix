@@ -28,6 +28,21 @@ let
       "Player"
     ];
   };
+
+  # only an x11 session loads ~/.Xresources at login, xwayland starts without
+  # it, so nsxiv loads its colors itself
+  nsxiv = pkgs.symlinkJoin {
+    name = "nsxiv";
+    paths = [
+      pkgs.nsxiv
+      pkgs.nsxiv.man
+    ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/nsxiv \
+        --run '${lib.meta.getExe pkgs.xrdb} -merge ~/.Xresources || true'
+    '';
+  };
 in
 
 {

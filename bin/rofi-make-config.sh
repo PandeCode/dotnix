@@ -5,6 +5,7 @@
 image=$(wall get-last)
 font=$(cat ~/.config/stylix/font)
 size=$(cat ~/.config/stylix/font-size)
+icons=$(cat ~/.config/stylix/icon-theme)
 
 source "$HOME/.config/stylix/palette.sh"
 
@@ -13,6 +14,7 @@ source "$HOME/.config/stylix/palette.sh"
 cat <<EOF >/tmp/launcher.rasi
 configuration {
   font: "$font $size";
+  icon-theme: "$icons";
   modi: "drun,run,filebrowser,window,calc";
 }
 

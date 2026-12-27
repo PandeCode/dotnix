@@ -71,6 +71,22 @@ let
     bash = lib.meta.getExe pkgs.bashInteractive;
   };
 
+  # gum's own pink and indigo, as colors of the terminal
+  gumColors = {
+    GUM_CHOOSE_CURSOR_FOREGROUND = "4";
+    GUM_CHOOSE_HEADER_FOREGROUND = "7";
+    GUM_CHOOSE_SELECTED_FOREGROUND = "4";
+    GUM_CONFIRM_PROMPT_FOREGROUND = "7";
+    GUM_CONFIRM_SELECTED_BACKGROUND = "4";
+    GUM_CONFIRM_SELECTED_FOREGROUND = "0";
+    GUM_CONFIRM_UNSELECTED_BACKGROUND = "0";
+    GUM_CONFIRM_UNSELECTED_FOREGROUND = "7";
+    GUM_INPUT_CURSOR_FOREGROUND = "4";
+    GUM_INPUT_PLACEHOLDER_FOREGROUND = "8";
+    GUM_WRITE_CURSOR_FOREGROUND = "4";
+    GUM_WRITE_PLACEHOLDER_FOREGROUND = "8";
+  };
+
   withShells = {
     enable = true;
     enableBashIntegration = true;
@@ -181,6 +197,7 @@ in
       enable = true;
       settings = {
         proc_tree = true;
+        rounded_corners = false;
         truecolor = true;
         proc_sorting = "memory";
         proc_aggregate = true;
@@ -221,7 +238,8 @@ in
       GTK_USE_PORTAL = "1";
       PYTHONPYCACHEPREFIX = "${config.xdg.cacheHome}/__pycache__";
       TERMINAL = config.dotnix.wm.terminal;
-    };
+    }
+    // gumColors;
 
     sessionPath = [
       "$HOME/.local/bin"

@@ -8,7 +8,6 @@ configuration {
 	normalize-match: true;
 	show-icons: true;
 	font: "Mono 12";
-	icon-theme: "Papirus";
 /*	cache-dir: ;*/
 	steal-focus: false;
 /*	dpi: -1;*/

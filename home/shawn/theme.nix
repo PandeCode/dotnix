@@ -241,6 +241,24 @@ lib.modules.mkIf theme.enable {
   ''
   + builtins.readFile ../../config/swaync/style.css;
 
+  # stylix sets sxiv's names, nsxiv has its own. the foreground is the frame
+  # of the selected thumbnail
+  xresources.properties = {
+    "Nsxiv.window.background" = p.bg;
+    "Nsxiv.window.foreground" = p.accent;
+    "Nsxiv.mark.foreground" = p.warn;
+    "Nsxiv.bar.background" = p.surface;
+    "Nsxiv.bar.foreground" = p.text;
+    "Nsxiv.bar.font" =
+      "${config.stylix.fonts.sansSerif.name}-${toString config.stylix.fonts.sizes.applications}";
+  };
+
+  # stylix has the function blue here
+  programs.lazygit.settings.gui.theme.activeBorderColor = lib.modules.mkForce [
+    p.accent
+    "bold"
+  ];
+
   xdg.configFile = {
     "gowall/config.yml".text = builtins.toJSON {
       EnableImagePreviewing = false;
@@ -254,6 +272,7 @@ lib.modules.mkIf theme.enable {
 
     "stylix/font".text = config.stylix.fonts.sansSerif.name;
     "stylix/font-size".text = toString config.stylix.fonts.sizes.applications;
+    "stylix/icon-theme".text = config.gtk.iconTheme.name;
 
     "stylix/style.sh".text = lib.strings.concatLines (map (name: "export ${name}=${c.${name}}") bases);
 
