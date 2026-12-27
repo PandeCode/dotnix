@@ -15,7 +15,6 @@
     ./modes.nix
     ./navidrome.nix
     ./niri.nix
-    ./river.nix
     ./shell.nix
     ./theme.nix
     ./tools.nix

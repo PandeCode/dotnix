@@ -8,7 +8,6 @@
   mkAll = l: builtins.concatLists (map mk l);
 in {
   imports = mkAll [
-    "river"
     "sway"
     "i3"
   ];

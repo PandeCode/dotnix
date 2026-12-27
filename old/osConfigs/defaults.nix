@@ -19,7 +19,6 @@ rec {
   wms = {
     sway.enable = false;
     i3.enable = true;
-    river.enable = true;
     niri.enable = false; # issue annoying with unstable
     # dwm.enable = true;
     # xmonad.enable = true;

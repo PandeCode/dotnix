@@ -34,7 +34,6 @@ in
     i3 = ../wm/i3/nixos.nix;
     niri = ../wm/niri/nixos.nix;
     nvidia = ../hardware/nvidia.nix;
-    river = ../wm/river/nixos.nix;
     wayland = ../wm/wayland/nixos.nix;
     x11 = ../wm/x11/nixos.nix;
     # keep-sorted end
@@ -44,7 +43,6 @@ in
     # keep-sorted start
     i3 = ../wm/i3/home.nix;
     niri = ../wm/niri/home.nix;
-    river = import ../wm/river/home.nix { inherit (nixutils.lib) toZON; };
     wayland = ../wm/wayland/home.nix;
     wm = ../wm/shared.nix;
     x11 = ../wm/x11/home.nix;

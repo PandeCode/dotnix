@@ -10,7 +10,6 @@ in {
   imports = mkAll [
     # "niri"
     "sway"
-    "river"
     "i3"
   ];
 }

@@ -39,7 +39,6 @@
 
     # the touchscreen and the controller get along best with niri
     i3.enable = false;
-    river.enable = false;
   };
 
   jovian = {

@@ -54,15 +54,12 @@ confirm() {
 }
 
 # the same as the quit key (dotnix.wm.actions.quit), asked from outside the
-# window manager. i3 and niri tell their children their socket, rill takes
-# no commands, so its session goes through logind
+# window manager
 quit() {
 	if [[ -n $NIRI_SOCKET ]]; then
 		niri msg action quit --skip-confirmation
-	elif [[ -n $I3SOCK ]]; then
-		i3-msg -q exit
 	else
-		loginctl terminate-session "${XDG_SESSION_ID:?no session to end}"
+		i3-msg -q exit
 	fi
 }
 

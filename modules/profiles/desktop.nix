@@ -68,18 +68,15 @@ in
           pkgs.xdg-desktop-portal-termfilechooser
         ];
         # yazi picks the files (home/shawn/files.nix). a session's own
-        # portals.conf replaces the common one, so each gets it
-        config =
-          lib.attrsets.genAttrs [ "niri" "river" ] (_: {
+        # portals.conf replaces the common one, so niri gets it too
+        config = {
+          niri."org.freedesktop.impl.portal.FileChooser" = "termfilechooser";
+          # sessions without their own portal config, like i3
+          common = {
+            default = "gtk";
             "org.freedesktop.impl.portal.FileChooser" = "termfilechooser";
-          })
-          // {
-            # sessions without their own portal config, like i3
-            common = {
-              default = "gtk";
-              "org.freedesktop.impl.portal.FileChooser" = "termfilechooser";
-            };
           };
+        };
       };
 
       programs.ydotool = mkIf config.dotnix.wayland.enable {
@@ -123,7 +120,6 @@ in
         profiles.theme.enable = mkDefault true;
         i3.enable = mkDefault true;
         niri.enable = mkDefault (!cfg.minimal);
-        river.enable = mkDefault (!cfg.minimal);
       };
     }
 
@@ -214,20 +210,6 @@ in
           "udev.log_priority=3"
         ];
         loader.timeout = lib.modules.mkForce 4;
-      };
-
-      # the portal's own path has none of your scripts
-      systemd.user.services.xdg-desktop-portal-wlr.path = [
-        "/etc/profiles/per-user/${config.dotnix.user}"
-      ];
-
-      # screen sharing under river; the output is set per host
-      xdg.portal.wlr.settings.screencast = {
-        max_fps = 30;
-        exec_before = "disable_notifications.sh";
-        exec_after = "enable_notifications.sh";
-        chooser_type = "simple";
-        chooser_cmd = "pick-region -f 'Monitor: %o' -or";
       };
 
       programs.nautilus-open-any-terminal = {

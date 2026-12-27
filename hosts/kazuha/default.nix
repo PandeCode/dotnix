@@ -127,9 +127,6 @@
     }
   ];
 
-  # the laptop screen, for screen sharing under river
-  xdg.portal.wlr.settings.screencast.output_name = "eDP-1";
-
   # the release this machine was installed with, not the current one
   system.stateVersion = "25.05";
 }

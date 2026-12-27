@@ -71,7 +71,7 @@ lib.modules.mkIf osConfig.dotnix.profiles.desktop.enable {
     # the first ghostty stays running and every later one only asks it for
     # a window, which skips the gtk start. the systemd unit would do the
     # same, but it only works where the session exports its display to
-    # systemd, and i3 and river here do not
+    # systemd, and i3 here does not
     systemd.enable = false;
     settings = {
       command = config.dotnix.wm.shell;

@@ -73,39 +73,6 @@ let
     };
   };
 
-  river = {
-    nixos = nixos {
-      imports = [ self.nixosModules.river ];
-      dotnix.river.enable = true;
-    };
-
-    home = home {
-      imports = [ self.homeModules.river ];
-      dotnix = {
-        wm.binds = [
-          {
-            mods = [
-              "Super"
-              "Shift"
-            ];
-            key = "Return";
-            exec = "foot";
-          }
-        ];
-        wm.actions.close = {
-          mods = [ "Alt" ];
-          key = "F4";
-        };
-        river = {
-          enable = true;
-          # a friend without the nixbuilds overlay sets the package
-          package = pkgs.writeShellScriptBin "rill" "";
-          settings.center_focused_window._enum = "always";
-        };
-      };
-    };
-  };
-
   i3 = {
     nixos = nixos {
       imports = [ self.nixosModules.i3 ];
@@ -216,26 +183,6 @@ in
       niri.home.xdg.configFile ? "niri/config.kdl"
     ) "niri: config.kdl not written";
     pkgs.runCommandLocal "drop-in-niri" { } "touch $out";
-
-  drop-in-river =
-    assert lib.asserts.assertMsg (lib.lists.elem "river" (
-      map (p: p.pname or "") river.nixos.services.displayManager.sessionPackages
-    )) "river: session not registered";
-    assert lib.asserts.assertMsg river.nixos.dotnix.wayland.enable "river: wayland basics not enabled";
-    assert lib.asserts.assertMsg
-      (hasInfix ''.key = "Return", .modifiers = .{ .mod4 = true, .shift = true, }'' river.home.dotnix.river.zon)
-      "river: bind from dotnix.wm missing";
-    assert lib.asserts.assertMsg
-      (hasInfix ''.action = .close_window, .key = "F4", .modifiers = .{ .mod1 = true, }'' river.home.dotnix.river.zon)
-      "river: action from dotnix.wm missing";
-    assert lib.asserts.assertMsg
-      (hasInfix ''.action = .exit, .key = "q", .modifiers = .{ .mod4 = true, .shift = true, }'' river.home.dotnix.river.zon)
-      "river: no way out";
-    assert lib.asserts.assertMsg
-      (hasInfix ".center_focused_window = .always" river.home.dotnix.river.zon)
-      "river: enum not written";
-    assert lib.asserts.assertMsg (river.home.xdg.configFile ? "river/init") "river: init not written";
-    pkgs.runCommandLocal "drop-in-river" { } "touch $out";
 
   drop-in-amd =
     assert lib.asserts.assertMsg amd.hardware.graphics.enable32Bit "amd: 32-bit graphics not enabled";

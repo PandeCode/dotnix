@@ -72,19 +72,15 @@ in
       # otherwise hold on to a large pool of video memory
       environment.etc."nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool-in-wayland-compositors.json".text =
         builtins.toJSON {
-          rules =
-            map
-              (procname: {
-                pattern = {
-                  feature = "procname";
-                  matches = procname;
-                };
-                profile = "Limit Free Buffer Pool On Wayland Compositors";
-              })
-              [
-                "niri"
-                "river"
-              ];
+          rules = [
+            {
+              pattern = {
+                feature = "procname";
+                matches = "niri";
+              };
+              profile = "Limit Free Buffer Pool On Wayland Compositors";
+            }
+          ];
           profiles = [
             {
               name = "Limit Free Buffer Pool On Wayland Compositors";
