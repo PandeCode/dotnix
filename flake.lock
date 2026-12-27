@@ -321,22 +321,6 @@
         "type": "github"
       }
     },
-    "lets-play-agda": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1794776392,
-        "narHash": "sha256-DGCJqPliRzrdqyaN85jTZL7T8cigF3mgWsbwCJR5Y5A=",
-        "owner": "iblech",
-        "repo": "lets-play-agda",
-        "rev": "688783660e7d6e1e6f91495241bb7fe212e40b96",
-        "type": "github"
-      },
-      "original": {
-        "owner": "iblech",
-        "repo": "lets-play-agda",
-        "type": "github"
-      }
-    },
     "libys": {
       "inputs": {
         "nixbuilds": [
@@ -570,7 +554,6 @@
         "hermes": "hermes",
         "home-manager": "home-manager",
         "jovian": "jovian",
-        "lets-play-agda": "lets-play-agda",
         "libys": "libys",
         "nix-index-database": "nix-index-database",
         "nixbuilds": "nixbuilds",
