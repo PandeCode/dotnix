@@ -1,3 +1,5 @@
+{ config, ... }:
+
 {
   programs = {
     git.lfs.enable = true;
@@ -49,9 +51,73 @@
       };
     };
 
+    # jj reads its own config, so it gets the same name and email as git
+    jujutsu = {
+      enable = true;
+      # base.nix puts jj on every machine, for root too
+      package = null;
+      settings = {
+        inherit (config.programs.git.settings) user;
+
+        ui.default-command = "log";
+
+        # every repo of mine has one owner, so a bookmark on origin is always
+        # mine to push; `jj git init` in an old git repo tracks main at once
+        remotes.origin.auto-track-bookmarks = "*";
+
+        # `jj bookmark advance` moves main to the newest commit that has a
+        # message and changes, never onto the empty working copy
+        revsets.bookmark-advance-to = "closest_pushable(@)";
+        revset-aliases."closest_pushable(to)" =
+          ''heads(::to & mutable() & ~description(exact:"") & (~empty() | merges()))'';
+
+        aliases = {
+          # `jj c msg`: commit like git would, refusing an empty working
+          # copy, then move main onto the new commit
+          c = [
+            "util"
+            "exec"
+            "--"
+            "bash"
+            "-c"
+            # bash
+            ''
+              set -euo pipefail
+              if [ "$(jj log --no-graph -r @ -T empty)" = true ]; then
+                echo "jj c: nothing changed in @, nothing to commit" >&2
+                exit 1
+              fi
+              if [ $# -eq 0 ]; then
+                jj commit
+              else
+                jj commit -m "$*"
+              fi
+              jj bookmark advance
+            ''
+            ""
+          ];
+          push = [
+            "git"
+            "push"
+          ];
+          fetch = [
+            "git"
+            "fetch"
+          ];
+          # every commit, not only the ones near @
+          la = [
+            "log"
+            "-r"
+            "all()"
+          ];
+        };
+      };
+    };
+
     delta = {
       enable = true;
       enableGitIntegration = true;
+      enableJujutsuIntegration = true;
     };
 
     gh = {

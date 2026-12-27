@@ -140,6 +140,19 @@ in
     starship = withShells // {
       settings = {
         add_newline = true;
+        # one $vcs in place of the git modules, so a colocated jj repo shows
+        # its change and bookmark instead of git's detached HEAD; plain git
+        # repos look the same as before
+        format = "$username$hostname$directory$vcs$all";
+        vcs.order = [
+          "jj"
+          "git"
+        ];
+        git_branch.disabled = true;
+        git_commit.disabled = true;
+        git_state.disabled = true;
+        git_metrics.disabled = true;
+        git_status.disabled = true;
         character = {
           success_symbol = "[➜](bold green)";
           error_symbol = "[➜](bold red)";

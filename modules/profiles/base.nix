@@ -132,6 +132,7 @@ in
         inetutils
         janet
         jq
+        jujutsu
         just
         lm_sensors
         man-pages
