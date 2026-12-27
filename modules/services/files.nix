@@ -18,6 +18,7 @@ let
 
   port = 8083;
   share = "files";
+  filebrowser = lib.meta.getExe pkgs.filebrowser-quantum;
   state = "/var/lib/filebrowser-quantum";
   inherit (config.dotnix.home) theme domain;
 
@@ -164,7 +165,17 @@ in
         if [ -e database.db.old ]; then
           export MIGRATE_FROM=database.db.old
         fi
-        exec ${lib.meta.getExe pkgs.filebrowser-quantum}
+        if [ ! -s filebrowser.sqlite ]; then
+          printf '%s\n' "$FILEBROWSER_ADMIN_PASSWORD" | ${filebrowser} user set ${user} --admin --password
+        fi
+        # it makes the account for passwords, and such an account refuses the
+        # name caddy sends. it can only be changed in the browser, once in
+        ${lib.meta.getExe pkgs.sqlite} filebrowser.sqlite "
+          update users
+          set user_data = cast(json_set(cast(user_data as text), '\$.loginMethod', 'proxy') as blob)
+          where username = '${user}'
+        "
+        exec ${filebrowser}
       '';
       serviceConfig = {
         # as the user, so files from the browser, smb and syncthing have one owner
