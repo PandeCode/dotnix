@@ -23,12 +23,23 @@ let
 
   settings = (pkgs.formats.yaml { }).generate "filebrowser.yaml" (
     {
-      server = {
+      http = {
         inherit port;
         listen = "127.0.0.1";
-        database = "${state}/database.db";
-        cacheDir = "/var/cache/filebrowser-quantum";
         externalUrl = "https://files.${domain}";
+        trustProxyHeaders = true;
+      }
+      // lib.attrsets.optionalAttrs office.enable {
+        # where onlyoffice fetches and saves the documents you open
+        internalUrl = "http://127.0.0.1:${toString port}";
+      };
+      server = {
+        database = {
+          path = "${state}/filebrowser.sqlite";
+          # filled in by the service, empty when there is nothing to migrate
+          migrateFrom = "$MIGRATE_FROM";
+        };
+        cacheDir = "/var/cache/filebrowser-quantum";
         disableUpdateCheck = true;
         sources = [
           {
@@ -43,10 +54,6 @@ let
           createFilePermission = "640";
           createDirectoryPermission = "750";
         };
-      }
-      // lib.attrsets.optionalAttrs office.enable {
-        # where onlyoffice fetches and saves the documents you open
-        internalUrl = "http://127.0.0.1:${toString port}";
       };
       auth = {
         adminUsername = user;
@@ -149,6 +156,14 @@ in
           FILEBROWSER_ONLYOFFICE_SECRET=$(cat "$CREDENTIALS_DIRECTORY/office")
           export FILEBROWSER_ONLYOFFICE_SECRET
         ''}
+        # 2.0 moved from bolt to sqlite. it copies the old database over on
+        # the first start, and won't start next to one still named database.db
+        if [ -e database.db ]; then
+          mv database.db database.db.old
+        fi
+        if [ -e database.db.old ]; then
+          export MIGRATE_FROM=database.db.old
+        fi
         exec ${lib.meta.getExe pkgs.filebrowser-quantum}
       '';
       serviceConfig = {
