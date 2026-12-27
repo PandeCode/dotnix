@@ -162,6 +162,7 @@ lib.modules.mkIf theme.enable {
       rofi.enable = false;
       neovim.enable = false;
       waybar.enable = false;
+      swaync.enable = false;
 
       librewolf.profileNames = [ "main" ];
     };
@@ -190,6 +191,17 @@ lib.modules.mkIf theme.enable {
       }
     '';
   };
+
+  # one string, so a mode that changes a color or the font restarts swaync
+  services.swaync.style = ''
+    :root {
+    ${lib.strings.concatLines (map (role: "  --palette-${role}: ${p.${role}};") roles)}
+      --font: "${config.stylix.fonts.sansSerif.name}";
+      --font-size: ${toString config.stylix.fonts.sizes.popups}pt;
+    }
+
+  ''
+  + builtins.readFile ../../config/swaync/style.css;
 
   programs.newsboat.extraConfig = lib.modules.mkBefore "color background ${c.base00}";
 
