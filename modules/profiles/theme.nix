@@ -182,6 +182,8 @@ in
         # one color for the whole system, which chromium makes its own shades
         # of and which overrides the gtk colors home/shawn/browsers.nix picks
         chromium.enable = false;
+        # sets the terminal's colors from every shell, over its own theme
+        fish.enable = false;
       };
     };
 

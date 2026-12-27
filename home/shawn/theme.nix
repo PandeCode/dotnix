@@ -147,6 +147,82 @@ let
     ++ [ "color-scheme: ${config.stylix.polarity} !important;" ]
   );
 
+  # one section per polarity: fish picks by the terminal's background, also in
+  # shells already open when it changes
+  fishTheme =
+    let
+      section =
+        name: palette:
+        let
+          r = lib.attrsets.mapAttrs (_: lib.strings.removePrefix "#") palette;
+        in
+        ''
+          [${name}]
+          fish_color_normal --reset
+          fish_color_command ${r.func}
+          fish_color_keyword ${r.keyword}
+          fish_color_param ${r.text}
+          fish_color_option ${r.property}
+          fish_color_quote ${r.string}
+          fish_color_escape ${r.number}
+          fish_color_operator ${r.operator}
+          fish_color_redirection ${r.operator}
+          fish_color_end ${r.operator}
+          fish_color_error ${r.error}
+          fish_color_comment ${r.muted}
+          fish_color_autosuggestion ${r.muted}
+          fish_color_valid_path --underline
+          fish_color_match --background=${r.raised}
+          fish_color_search_match --background=${r.raised}
+          fish_color_selection --background=${r.raised}
+          fish_color_history_current --bold
+          fish_color_cancel --reverse
+          fish_color_cwd ${r.func}
+          fish_color_cwd_root ${r.error}
+          fish_color_user ${r.ok}
+          fish_color_host --reset
+          fish_color_host_remote ${r.warn}
+          fish_color_status ${r.error}
+          fish_pager_color_completion ${r.text}
+          fish_pager_color_description ${r.muted}
+          fish_pager_color_prefix ${r.bright} --bold
+          fish_pager_color_progress ${r.muted}
+          fish_pager_color_selected_background --background=${r.raised}
+          fish_pager_color_selected_completion ${r.bright}
+          fish_pager_color_selected_description ${r.text}
+          fish_pager_color_selected_prefix ${r.bright} --bold
+        '';
+    in
+    lib.strings.concatStringsSep "\n" [
+      (section "dark" theme.palette)
+      (section "light" theme.palettes.light)
+      # terminals that don't tell
+      (section "unknown" p)
+    ];
+
+  fzfColors = lib.strings.concatStringsSep "," (
+    [ config.stylix.polarity ]
+    ++ lib.attrsets.mapAttrsToList (part: color: "${part}:${color}") {
+      inherit (p) bg border;
+      fg = p.text;
+      "bg+" = p.raised;
+      "fg+" = p.bright;
+      gutter = p.bg;
+      hl = p.type;
+      "hl+" = p.type;
+      query = p.bright;
+      pointer = p.accent;
+      marker = p.accent;
+      prompt = p.accent;
+      info = p.muted;
+      header = p.muted;
+      label = p.muted;
+      spinner = p.muted;
+      separator = p.border;
+      scrollbar = p.dim;
+    }
+  );
+
   mono = config.stylix.fonts.monospace.name;
   reloadWaybar = "${lib.meta.getExe' pkgs.procps "pkill"} -u $USER -USR2 waybar || true";
 
@@ -177,6 +253,9 @@ lib.modules.mkIf theme.enable {
       neovim.enable = false;
       waybar.enable = false;
       swaync.enable = false;
+      fzf.enable = false;
+      # sets the terminal's colors from every shell, over its own theme
+      fish.enable = false;
 
       # stylix uses the function blue for the accent and mauve for warnings
       gtk.extraCss = ''
@@ -217,6 +296,11 @@ lib.modules.mkIf theme.enable {
       ++ lib.attrsets.mapAttrsToList (role: color: ''set -g @c_${role} "${color}"'') tmuxColors
     )
   );
+
+  programs.fish.interactiveShellInit = "fish_config theme choose dotnix";
+
+  # a file, so shells that are already open get the new colors too
+  home.sessionVariables.FZF_DEFAULT_OPTS_FILE = "${config.xdg.configHome}/fzf/colors";
 
   programs.librewolf.profiles.main = {
     settings."toolkit.legacyUserProfileCustomizations.stylesheets" = true;
@@ -269,6 +353,9 @@ lib.modules.mkIf theme.enable {
         }
       ];
     };
+
+    "fish/themes/dotnix.theme".text = fishTheme;
+    "fzf/colors".text = "--color=${fzfColors}\n";
 
     "stylix/font".text = config.stylix.fonts.sansSerif.name;
     "stylix/font-size".text = toString config.stylix.fonts.sizes.applications;
