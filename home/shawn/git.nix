@@ -118,6 +118,11 @@
       enable = true;
       enableGitIntegration = true;
       enableJujutsuIntegration = true;
+      # delta shares bat's themes but does not read its config
+      options = {
+        syntax-theme = config.programs.bat.config.theme;
+        ${config.stylix.polarity} = true;
+      };
     };
 
     gh = {

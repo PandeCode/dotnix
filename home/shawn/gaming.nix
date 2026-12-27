@@ -12,6 +12,14 @@ let
 in
 
 lib.modules.mkIf cfg.enable {
+  programs.mangohud.enable = true;
+
+  # only the colors: the hud keeps its size and see-through background
+  stylix.targets.mangohud = {
+    fonts.enable = false;
+    opacity.enable = false;
+  };
+
   services.linux-wallpaperengine.enable = cfg.wallpaperengine;
 
   home.packages =
@@ -19,7 +27,6 @@ lib.modules.mkIf cfg.enable {
     [
       antimicrox
       gamescope
-      mangohud
       wine-staging
       winetricks
     ]

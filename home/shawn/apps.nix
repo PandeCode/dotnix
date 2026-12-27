@@ -8,6 +8,7 @@
 
 let
   inherit (config.dotnix.wm) terminal;
+  p = config.dotnix.theme.palette;
 
   # file choosers hand over file:// urls, and sometimes a file instead of
   # its directory
@@ -50,8 +51,8 @@ lib.modules.mkIf osConfig.dotnix.profiles.apps.enable {
         discordBranch = "stable";
         hardwareAcceleration = true;
         minimizeToTray = false;
-        splashBackground = "#000000";
-        splashColor = "#ffffff";
+        splashBackground = p.bg;
+        splashColor = p.text;
         splashTheming = true;
         staticTitle = true;
         tray = false;
