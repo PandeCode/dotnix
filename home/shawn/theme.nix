@@ -248,6 +248,57 @@ lib.modules.mkIf theme.enable {
     };
   };
 
+  # the x11 popups, picked by name in modules/profiles/desktop.nix. gtk draws
+  # what is left out here from its own theme
+  xdg.dataFile."themes/dotnix/xfce-notify-4.0/gtk.css" = lib.modules.mkIf osConfig.dotnix.x11.enable {
+    text = ''
+      #XfceNotifyWindow {
+        background: ${p.surface};
+        border: 1px solid ${p.dim};
+        border-radius: 0;
+        font-family: "${config.stylix.fonts.sansSerif.name}";
+        font-size: ${toString config.stylix.fonts.sizes.popups}pt;
+      }
+      #XfceNotifyWindow label, #XfceNotifyWindow image { color: ${p.text}; }
+      /* a running daemon keeps the icon theme it started with */
+      #XfceNotifyWindow image { -gtk-icon-theme: "${config.gtk.iconTheme.name}"; }
+      #XfceNotifyWindow label#summary { color: ${p.bright}; font-weight: bold; }
+      #XfceNotifyWindow label link { color: ${p.accent}; }
+      #XfceNotifyWindow button {
+        background: ${p.raised};
+        border: 1px solid ${p.border};
+        border-radius: 0;
+        box-shadow: none;
+        text-shadow: none;
+      }
+      #XfceNotifyWindow button:hover { border-color: ${p.accent}; }
+      #XfceNotifyWindow progressbar { margin-top: 6px; }
+      #XfceNotifyWindow progressbar trough {
+        background: ${p.raised};
+        border: none;
+        border-radius: 0;
+        min-height: 6px;
+      }
+      #XfceNotifyWindow progressbar progress {
+        background: ${p.info};
+        border: none;
+        border-radius: 0;
+        min-height: 6px;
+      }
+    '';
+    # the daemon reads the css again only when the theme setting changes, so
+    # set it to nothing and back
+    onChange = ''
+      (
+        : "''${DBUS_SESSION_BUS_ADDRESS:=unix:path=/run/user/$(id -u)/bus}"
+        export DBUS_SESSION_BUS_ADDRESS
+        theme() { ${lib.meta.getExe' pkgs.xfconf "xfconf-query"} -c xfce4-notifyd -p /theme "$@"; }
+        ${lib.meta.getExe' pkgs.procps "pgrep"} -u $USER -x xfce4-notifyd >/dev/null &&
+          old=$(theme) && theme -s "" && theme -s "$old"
+      ) || true
+    '';
+  };
+
   # stylix has no niri target (that came from niri-flake)
   dotnix.niri.settings.layout = {
     focus-ring = {

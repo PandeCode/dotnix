@@ -7,14 +7,6 @@
 }:
 
 lib.modules.mkIf osConfig.dotnix.x11.enable {
-  services.dunst = {
-    enable = true;
-    settings.global = {
-      dmenu = "dmenu -p dunst:";
-      browser = "xdg-open";
-    };
-  };
-
   home = {
     # caps lock is control, shift + caps lock is caps lock
     file.".Xmodmap".text = ''
@@ -26,7 +18,6 @@ lib.modules.mkIf osConfig.dotnix.x11.enable {
 
     packages = with pkgs; [
       boomer
-      dmenu
       feh
       haskellPackages.greenclip
       libxcvt

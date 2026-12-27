@@ -127,6 +127,36 @@ in
       };
     }
 
+    # the popups on x11, started in home/shawn/wm.nix and colored in
+    # home/shawn/theme.nix. these are defaults, the settings window writes over
+    # them in ~/.config
+    (mkIf config.dotnix.x11.enable {
+      programs.xfconf.enable = true;
+
+      environment.etc."xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-notifyd.xml".text = # xml
+        ''
+          <?xml version="1.0" encoding="UTF-8"?>
+          <channel name="xfce4-notifyd" version="1.0">
+            <property name="theme" type="string" value="dotnix"/>
+            <property name="notify-location" type="string" value="top-right"/>
+            <property name="initial-opacity" type="double" value="1.0"/>
+            <property name="expire-timeout" type="int" value="10"/>
+            <property name="min-width-enabled" type="bool" value="true"/>
+            <property name="min-width" type="uint" value="320"/>
+            <property name="show-text-with-gauge" type="bool" value="true"/>
+            <property name="do-not-disturb" type="bool" value="false"/>
+            <property name="gauge-ignores-dnd" type="bool" value="false"/>
+            <property name="notification-log" type="bool" value="true"/>
+            <property name="log-level" type="string" value="always"/>
+            <property name="applications" type="empty">
+              <property name="excluded-from-log" type="array">
+                <value type="string" value="Tool Ctrl"/>
+              </property>
+            </property>
+          </channel>
+        '';
+    })
+
     (mkIf (!cfg.minimal) {
       services.blueman.enable = true;
 

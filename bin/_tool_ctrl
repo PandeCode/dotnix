@@ -14,7 +14,8 @@ send_notification() {
 	local opts=(-p -u "$NOTIFICATION_URGENCY" -a "$APP_NAME")
 	local replace_id
 
-	[[ -n $value ]] && opts+=(-h "int:value:$value")
+	# sound goes past 100%, the bar on the popup can't
+	[[ -n $value ]] && opts+=(-h "int:value:$((value > 100 ? 100 : value))")
 	# swaync swaps a notification with the same tag in place
 	opts+=(-h "string:x-canonical-private-synchronous:$title")
 	replace_id=$(cat "$NOTIFICATION_ID_FILE" 2>/dev/null)

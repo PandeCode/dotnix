@@ -45,11 +45,11 @@ let
       wayland = "woomer";
     })
     (bind [ "Super" ] "n" {
-      x11 = "dunstctl context";
+      x11 = "${pkgs.xfce4-notifyd}/bin/xfce4-notifyd-config";
       wayland = "swaync-client -t -sw";
     })
     (bind [ "Super" "Shift" ] "n" {
-      x11 = "dunstctl close-all";
+      x11 = "close_notifications.sh";
       wayland = "swaync-client -C";
     })
     (bind [ "Super" ] "v" {
@@ -285,7 +285,10 @@ in
         "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1"
         "xmodmap ~/.Xmodmap"
         "greenclip daemon"
-        "dunst"
+        # gdk-pixbuf needs librsvg's loader for the svg icons. the package stays
+        # out of the profile: its dbus service would take notifications on
+        # wayland too
+        "env GDK_PIXBUF_MODULE_FILE=${pkgs.librsvg}/lib/gdk-pixbuf-2.0/2.10.0/loaders.cache ${pkgs.xfce4-notifyd}/lib/xfce4/notifyd/xfce4-notifyd"
         "wall last"
         "picom -b"
       ];
