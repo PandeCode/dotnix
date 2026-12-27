@@ -136,6 +136,13 @@ let
       button-text-color-primary = p.bg;
       input-background-color = p.surface;
       input-text-color = p.text;
+
+      # everything else rounds by these
+      border-radius-xsmall = "0";
+      border-radius-small = "0";
+      border-radius-medium = "0";
+      border-radius-large = "0";
+      border-radius-xlarge = "0";
     }
     ++ [ "color-scheme: ${config.stylix.polarity} !important;" ]
   );
