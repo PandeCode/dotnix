@@ -24,26 +24,20 @@ let
     critical_fg = "${p.error}"
     info_bg = "${p.bg}"
     info_fg = "${p.info}"
-    alternating_tint_bg = "${p.surface}"
-    alternating_tint_fg = "${p.text}"
+    # added to every other block, which washes its status color out
+    alternating_tint_bg = "#00000000"
+    alternating_tint_fg = "#00000000"
     separator_bg = "${p.bg}"
 
     [icons]
-    icons            = "awesome6"
+    icons = "material-nf"
+    # ping-json.sh picks one of these
     [icons.overrides]
-    ban              = "\uf05e" # fa-ban
-    wifi             = "\uf1eb" # fa-wifi
-    signal           = "\uf012" # fa-signal
-    exchange         = "\uf362" # fa-exchange-alt
-    tachometer       = "\uf0e4" # fa-tachometer
-    volume_empty     = "\ue04e" # volume_mute
-    volume_full      = "\ue050" # volume_up
-    volume_half      = "\ue04d" # volume_down
-    volume_muted     = "\ue04f" # volume_off
-    microphone_full  = "\ue029" # mic
-    microphone_half  = "\ue029" # mic
-    microphone_empty = "\ue02a" # mic_none
-    microphone_muted = "\ue02b" # mic_off
+    ban = "\uf05e"
+    wifi = "\uf1eb"
+    signal = "\uf012"
+    exchange = "\uf0ec"
+    tachometer = "\uf0e4"
   '';
 in
 
