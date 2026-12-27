@@ -84,11 +84,7 @@ let
       /* above its own light and dark palettes */
       html:root, html:root.dark {
       ${lib.strings.concatLines (
-        grays
-        ++ scale "blue" "base0D"
-        ++ scale "red" "base08"
-        ++ scale "green" "base0B"
-        ++ scale "yellow" "base0A"
+        grays ++ scale "blue" "accent" ++ scale "red" "error" ++ scale "green" "ok" ++ scale "yellow" "warn"
       )}
         --color-white: ${rgb theme.rgb.base07};
         --color-black: ${rgb theme.rgb.base00};
@@ -96,17 +92,17 @@ let
         --color-gray-dark: ${rgb theme.rgb.base07};
         --color-app-bg: ${rgb theme.rgb.base00};
         --color-app-fg: ${rgb theme.rgb.base05};
-        --color-primary: ${rgb theme.rgb.base0D};
+        --color-primary: ${rgb theme.rgb.accent};
         --color-primary-light: var(--color-blue-700);
         --color-primary-dark: var(--color-blue-300);
         --color-shadow: ${rgb theme.rgb.base00};
         --color-btn-default: ${rgb theme.rgb.base02};
         --color-btn-default-hover: ${rgb theme.rgb.base03};
         --color-btn-default-text: ${rgb theme.rgb.base05};
-        --color-btn-primary: ${rgb theme.rgb.base0D};
+        --color-btn-primary: ${rgb theme.rgb.accent};
         --color-btn-primary-hover: var(--color-blue-700);
         --color-btn-primary-text: ${rgb theme.rgb.base00};
-        --color-btn-danger: ${rgb theme.rgb.base08};
+        --color-btn-danger: ${rgb theme.rgb.error};
         --color-btn-danger-hover: var(--color-red-700);
         --color-btn-danger-text: ${rgb theme.rgb.base00};
         color-scheme: dark;

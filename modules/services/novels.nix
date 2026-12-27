@@ -80,6 +80,10 @@ let
     body, h1, h2, h3, h4, h5, h6, textarea {
       font-family: var(--font) !important;
     }
+    /* white on the accent is too faint to read */
+    .ant-btn-variant-solid:not(:disabled) {
+      color: var(--bg) !important;
+    }
     /* its menu is a list of links, which the theme marks as leading out */
     li a:not([class])::after {
       content: none;

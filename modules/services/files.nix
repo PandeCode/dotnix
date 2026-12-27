@@ -83,10 +83,10 @@ let
               }
               :root {
                 --primaryColor: var(--accent);
-                --blue: var(--base0D);
+                --blue: var(--accent);
                 --dark-blue: var(--accent-hover);
-                --red: var(--base08);
-                --dark-red: var(--base08);
+                --red: var(--error);
+                --dark-red: var(--error);
                 --icon-red: var(--base08);
                 --icon-orange: var(--base09);
                 --icon-yellow: var(--base0A);
@@ -96,6 +96,10 @@ let
               }
               body, input, button, textarea, select {
                 font-family: var(--font);
+              }
+              /* white on the accent is too faint to read */
+              input.button, .button--blue, .clickable.active {
+                color: var(--bg);
               }
             ''
           );

@@ -26,6 +26,7 @@ let
     ;
 
   c = theme.colors;
+  p = theme.palette;
 
   # the dark or light default theme with the stylix colors on top
   colors = {
@@ -43,7 +44,7 @@ let
       "editorGroupHeader.tabsBackground" = c.base00;
       "tab.activeBackground" = c.base00;
       "tab.inactiveBackground" = c.base01;
-      "tab.activeBorderTop" = c.base0D;
+      "tab.activeBorderTop" = p.accent;
       "tab.border" = c.base00;
       "sideBar.background" = c.base00;
       "sideBar.border" = c.base01;
@@ -52,7 +53,7 @@ let
       "activityBar.border" = c.base01;
       "activityBar.foreground" = c.base05;
       "activityBar.inactiveForeground" = c.base03;
-      "activityBarBadge.background" = c.base0D;
+      "activityBarBadge.background" = p.accent;
       "activityBarBadge.foreground" = c.base00;
       "titleBar.activeBackground" = c.base00;
       "titleBar.border" = c.base01;
@@ -80,35 +81,45 @@ let
       "terminal.ansiBrightCyan" = c.base0C;
       "terminal.ansiBrightWhite" = c.base07;
       "input.background" = c.base01;
-      "input.border" = c.base02;
+      "input.border" = p.border;
       "dropdown.background" = c.base01;
       "quickInput.background" = c.base01;
       "list.activeSelectionBackground" = c.base02;
       "list.hoverBackground" = c.base01;
       "list.inactiveSelectionBackground" = c.base01;
-      "focusBorder" = c.base0D;
-      "button.background" = c.base0D;
+      "focusBorder" = p.accent;
+      "button.background" = p.accent;
       "button.foreground" = c.base00;
-      "badge.background" = c.base0D;
+      "badge.background" = p.accent;
       "badge.foreground" = c.base00;
-      "textLink.foreground" = c.base0D;
+      "textLink.foreground" = p.accent;
     };
     "editor.fontFamily" = "'${config.stylix.fonts.monospace.name}', monospace";
     "terminal.integrated.fontFamily" = "'${config.stylix.fonts.monospace.name}', monospace";
   };
 
   # defaults, so changing them in the settings still works
-  server = pkgs.vscodium-server.override {
-    settings = {
-      "telemetry.telemetryLevel" = "off";
-      "chat.disableAIFeatures" = true;
-      "workbench.enableExperiments" = false;
-      "update.mode" = "none";
-      # it's your own machine, so no restricted mode on every folder
-      "security.workspace.trust.enabled" = false;
-    }
-    // lib.attrsets.optionalAttrs (theme != null) colors;
-  };
+  server =
+    (pkgs.vscodium-server.override {
+      settings = {
+        "telemetry.telemetryLevel" = "off";
+        "chat.disableAIFeatures" = true;
+        "workbench.enableExperiments" = false;
+        "update.mode" = "none";
+        # it's your own machine, so no restricted mode on every folder
+        "security.workspace.trust.enabled" = false;
+      }
+      // lib.attrsets.optionalAttrs (theme != null) colors;
+    }).overrideAttrs
+      (old: {
+        # its settings reach the colors but not the corners
+        postInstall =
+          (old.postInstall or "")
+          + lib.strings.optionalString (theme != null) ''
+            cat ${pkgs.writeText "square.css" theme.square} \
+              >>$out/lib/vscodium-server/out/vs/code/browser/workbench/workbench.css
+          '';
+      });
 in
 
 {

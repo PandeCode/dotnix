@@ -78,17 +78,17 @@ let
     :root.dark {
     ${lib.strings.concatLines (
       neutrals
-      ++ scale "primary" "base0D"
-      ++ scale "danger" "base08"
-      ++ scale "success" "base0B"
-      ++ scale "warning" "base0A"
-      ++ scale "info" "base0C"
+      ++ scale "primary" "accent"
+      ++ scale "danger" "error"
+      ++ scale "success" "ok"
+      ++ scale "warning" "warn"
+      ++ scale "info" "info"
     )}
       --immich-ui-light: var(--base00);
       --immich-ui-dark: var(--base05);
       --immich-ui-muted: var(--base04);
       --immich-ui-gray: var(--base01);
-      --immich-dark-primary: ${rgb "base0D"};
+      --immich-dark-primary: ${rgb "accent"};
       --immich-dark-bg: ${rgb "base00"};
       --immich-dark-fg: ${rgb "base05"};
       --immich-dark-gray: ${rgb "base01"};

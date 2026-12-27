@@ -35,17 +35,17 @@ let
     );
   hues = {
     amber = "base09";
-    blue = "base0D";
-    green = "base0B";
-    indigo = "base0D";
+    blue = "accent";
+    green = "ok";
+    indigo = "accent";
     orange = "base09";
     pink = "base08";
     purple = "base0E";
-    red = "base08";
+    red = "error";
     rose = "base08";
     teal = "base0C";
     violet = "base0E";
-    yellow = "base0A";
+    yellow = "warn";
   };
   grays = ''
     --color-gray-50: var(--base07);
@@ -61,7 +61,8 @@ let
     --color-gray-950: color-mix(in oklab, var(--base00), black 20%);
   '';
 
-  # its own parts still name the old tailwind colors outright
+  # its own parts still name the old tailwind colors outright, and newer ones
+  # a set of plain grays
   literals = {
     "#111827" = "gray-900";
     "#1f2937" = "gray-800";
@@ -77,9 +78,15 @@ let
     "#4f46e5" = "indigo-600";
     "#4338ca" = "indigo-700";
     "#8b5cf6" = "violet-500";
+    "#222" = "gray-900";
+    "#2a2a2a" = "gray-800";
+    "#383838" = "gray-700";
+    "#8d8d89" = "gray-500";
+    "#b4b4b0" = "gray-400";
+    "#f3f3f1" = "gray-50";
   };
   recolor = lib.strings.concatStrings (
-    lib.attrsets.mapAttrsToList (hex: color: " -e 's/${hex}/var(--color-${color})/gI'") literals
+    lib.attrsets.mapAttrsToList (hex: color: " -e 's/${hex}\\b/var(--color-${color})/gI'") literals
   );
 
   overrides = pkgs.writeText "pdf-theme.css" ''
@@ -95,19 +102,23 @@ let
     body {
       font-family: var(--font);
     }
+    /* white on the accent is too faint to read */
+    :root .btn-gradient, :root .bg-indigo-600 {
+      color: var(--bg);
+    }
   '';
 
   # the same files, with the theme added to the stylesheet every page loads
   site = pkgs.runCommand "bentopdf-themed" { nativeBuildInputs = [ pkgs.lndir ]; } ''
     mkdir $out
     lndir -silent ${pkgs.bentopdf} $out
-    for css in $out/assets/style-*.css; do
+    for css in $out/assets/*.css; do
       rm -f "$css" "$css.br"
-      {
-        echo '${theme.import}'
-        sed${recolor} ${pkgs.bentopdf}/assets/"''${css##*/}"
-        cat ${overrides}
-      } >"$css"
+      sed${recolor} ${pkgs.bentopdf}/assets/"''${css##*/}" >"$css"
+    done
+    for css in $out/assets/style-*.css; do
+      sed -i '1i ${theme.import}' "$css"
+      cat ${overrides} >>"$css"
     done
   '';
 in

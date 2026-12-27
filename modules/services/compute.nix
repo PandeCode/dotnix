@@ -65,8 +65,8 @@ let
       --jp-layout-color3: var(--base02);
       --jp-layout-color4: var(--base03);
       --jp-border-color0: var(--base03);
-      --jp-border-color1: var(--base02);
-      --jp-border-color2: var(--base02);
+      --jp-border-color1: var(--border);
+      --jp-border-color2: var(--border);
       --jp-border-color3: var(--base01);
       --jp-ui-font-color0: var(--base07);
       --jp-ui-font-color1: var(--base05);
@@ -76,43 +76,49 @@ let
       --jp-content-font-color1: var(--base05);
       --jp-content-font-color2: var(--base04);
       --jp-content-font-color3: var(--base03);
-      --jp-content-link-color: var(--base0D);
+      --jp-content-link-color: var(--accent);
       --jp-content-link-visited-color: var(--base0E);
       --jp-content-link-hover-color: var(--accent-hover);
-      --jp-brand-color0: var(--base0D);
-      --jp-brand-color1: var(--base0D);
-      --jp-brand-color2: color-mix(in oklab, var(--base0D), var(--base00) 40%);
-      --jp-brand-color3: color-mix(in oklab, var(--base0D), var(--base00) 70%);
+      --jp-brand-color0: var(--accent);
+      --jp-brand-color1: var(--accent);
+      --jp-brand-color2: color-mix(in oklab, var(--accent), var(--base00) 40%);
+      --jp-brand-color3: color-mix(in oklab, var(--accent), var(--base00) 70%);
       --jp-accent-color0: var(--base0C);
       --jp-accent-color1: var(--base0C);
-      --jp-warn-color0: var(--base0A);
-      --jp-warn-color1: var(--base0A);
-      --jp-error-color0: var(--base08);
-      --jp-error-color1: var(--base08);
-      --jp-success-color0: var(--base0B);
-      --jp-success-color1: var(--base0B);
-      --jp-info-color0: var(--base0C);
-      --jp-info-color1: var(--base0C);
+      --jp-accept-color-normal: var(--accent);
+      --jp-accept-color-hover: var(--accent-hover);
+      --jp-accept-color-active: var(--accent-hover);
+      --jp-warn-color-normal: var(--error);
+      --jp-warn-color-hover: var(--error);
+      --jp-warn-color-active: var(--error);
+      --jp-warn-color0: var(--warn);
+      --jp-warn-color1: var(--warn);
+      --jp-error-color0: var(--error);
+      --jp-error-color1: var(--error);
+      --jp-success-color0: var(--ok);
+      --jp-success-color1: var(--ok);
+      --jp-info-color0: var(--info);
+      --jp-info-color1: var(--info);
       --jp-cell-editor-background: var(--base01);
-      --jp-cell-editor-border-color: var(--base02);
+      --jp-cell-editor-border-color: var(--border);
       --jp-cell-editor-active-background: var(--base01);
-      --jp-cell-editor-active-border-color: var(--base0D);
+      --jp-cell-editor-active-border-color: var(--accent);
       --jp-cell-inprompt-font-color: var(--base0D);
       --jp-cell-outprompt-font-color: var(--base0E);
       --jp-notebook-select-background: var(--base02);
       --jp-notebook-multiselected-color: var(--accent-soft);
-      --jp-rendermime-error-background: color-mix(in oklab, var(--base08) 15%, var(--base00));
+      --jp-rendermime-error-background: color-mix(in oklab, var(--error) 15%, var(--base00));
       --jp-rendermime-table-row-background: var(--base01);
       --jp-rendermime-table-row-hover-background: var(--base02);
       --jp-dialog-background: color-mix(in oklab, var(--base00) 75%, transparent);
       --jp-toolbar-background: var(--base00);
-      --jp-toolbar-border-color: var(--base02);
+      --jp-toolbar-border-color: var(--border);
       --jp-toolbar-active-background: var(--base02);
       --jp-input-background: var(--base01);
       --jp-input-hover-background: var(--base02);
       --jp-input-active-background: var(--base01);
-      --jp-input-border-color: var(--base02);
-      --jp-input-active-border-color: var(--base0D);
+      --jp-input-border-color: var(--border);
+      --jp-input-active-border-color: var(--accent);
       --jp-editor-selected-background: var(--base02);
       --jp-editor-selected-focused-background: var(--base02);
       --jp-editor-cursor-color: var(--base05);
@@ -126,7 +132,7 @@ let
       --jp-mirror-editor-punctuation-color: var(--base05);
       --jp-mirror-editor-property-color: var(--base0D);
       --jp-mirror-editor-operator-color: var(--base0C);
-      --jp-mirror-editor-comment-color: var(--base03);
+      --jp-mirror-editor-comment-color: var(--muted);
       --jp-mirror-editor-string-color: var(--base0B);
       --jp-mirror-editor-string-2-color: var(--base0B);
       --jp-mirror-editor-meta-color: var(--base0F);
@@ -145,8 +151,12 @@ let
       --jp-search-unselected-match-color: var(--base05);
       --jp-scrollbar-background-color: var(--base00);
       --jp-scrollbar-thumb-color: var(--base03);
-      --jp-focus-outline-color: var(--base0D);
+      --jp-focus-outline-color: var(--accent);
       --jp-vega-background: var(--base00);
+    }
+    /* white on these is too faint to read */
+    html button.jp-mod-styled.jp-mod-accept, html button.jp-mod-styled.jp-mod-warn {
+      color: var(--bg);
     }
   '';
 
@@ -173,16 +183,16 @@ let
       --bs-secondary-bg-rgb: ${rgb "base01"};
       --bs-tertiary-bg: var(--base01);
       --bs-tertiary-bg-rgb: ${rgb "base01"};
-      --bs-border-color: var(--base02);
-      --bs-link-color: var(--base0D);
-      --bs-link-color-rgb: ${rgb "base0D"};
+      --bs-border-color: var(--border);
+      --bs-link-color: var(--accent);
+      --bs-link-color-rgb: ${rgb "accent"};
       --bs-link-hover-color: var(--accent-hover);
-      --bs-danger: var(--base08);
+      --bs-danger: var(--error);
     }
     .btn-jupyter, .btn-primary {
       --bs-btn-color: var(--base00);
-      --bs-btn-bg: var(--base0D);
-      --bs-btn-border-color: var(--base0D);
+      --bs-btn-bg: var(--accent);
+      --bs-btn-border-color: var(--accent);
       --bs-btn-hover-color: var(--base00);
       --bs-btn-hover-bg: var(--accent-hover);
       --bs-btn-hover-border-color: var(--accent-hover);
@@ -190,12 +200,22 @@ let
       --bs-btn-active-bg: var(--accent-hover);
       --bs-btn-active-border-color: var(--accent-hover);
     }
+    .btn-danger {
+      --bs-btn-color: var(--base00);
+      --bs-btn-bg: var(--error);
+      --bs-btn-border-color: var(--error);
+      --bs-btn-hover-color: var(--base00);
+      --bs-btn-hover-bg: var(--error);
+      --bs-btn-hover-border-color: var(--bright);
+      --bs-btn-active-color: var(--base00);
+      --bs-btn-active-bg: var(--error);
+    }
     #login-main .auth-form-header {
-      color: var(--base00);
-      background: var(--base0D);
+      color: var(--bright);
+      background: var(--surface);
     }
     .form-control:focus {
-      border-color: var(--base0D);
+      border-color: var(--accent);
       box-shadow: 0 0 0 0.25rem var(--accent-soft);
     }
     #dark-theme-toggle {

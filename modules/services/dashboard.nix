@@ -235,7 +235,7 @@ in
         };
         # stylix sets the colors; the accent and the font come from here
         theme.primary-color = lib.modules.mkIf (theme != null) (
-          lib.modules.mkForce (lib.strings.replaceStrings [ "%" ] [ "" ] theme.hsl.base0D)
+          lib.modules.mkForce (lib.strings.replaceStrings [ "%" ] [ "" ] theme.hsl.accent)
         );
         document.head = lib.modules.mkIf (theme != null) ''
           <style>
@@ -356,14 +356,14 @@ in
             /* above its own :root and :root.dark, in light mode too */
             html:root, html:root.dark {
             ${lib.strings.concatLines (
-              lib.attrsets.mapAttrsToList (var: base: "  --${var}: ${theme.hsl.${base}};") {
+              lib.attrsets.mapAttrsToList (var: color: "  --${var}: ${theme.hsl.${color}};") {
                 background = "base00";
                 foreground = "base05";
                 card = "base01";
                 card-foreground = "base05";
                 popover = "base01";
                 popover-foreground = "base05";
-                primary = "base0D";
+                primary = "accent";
                 primary-foreground = "base00";
                 secondary = "base02";
                 secondary-foreground = "base05";
@@ -371,11 +371,11 @@ in
                 muted-foreground = "base04";
                 accent = "base02";
                 accent-foreground = "base07";
-                destructive = "base08";
+                destructive = "error";
                 destructive-foreground = "base00";
-                border = "base02";
-                input = "base02";
-                ring = "base0D";
+                border = "border";
+                input = "border";
+                ring = "accent";
               }
             )}
             }

@@ -65,6 +65,9 @@ def recolor(v):
 
 out = sys.argv[3]
 theme = {k: recolor(v) for k, v in sorted(dark.items())}
+# what you click or have focused is the accent, whatever its hue was
+clickable = re.compile(r"text-link|background-accent-button|.*-focus$")
+theme |= {k: colors["accent"] for k in theme if clickable.match(k)}
 
 with open(f"{out}/themes.json", "w") as f:
     json.dump(

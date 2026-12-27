@@ -20,6 +20,9 @@ let
         nativeBuildInputs = [ pkgs.python3 ];
         colors = builtins.toJSON (
           lib.attrsets.filterAttrs (name: _: lib.strings.hasPrefix "base0" name) theme.colors
+          // {
+            inherit (theme.palette) accent;
+          }
         );
         passAsFile = [ "colors" ];
       }
@@ -28,6 +31,7 @@ let
         python3 ${./office-theme.py} \
           ${package}/var/www/onlyoffice/documentserver/web-apps/apps/documenteditor/main/resources/css/app.css \
           "$colorsPath" $out
+        cat ${pkgs.writeText "square.css" theme.square} >>$out/theme.css
       '';
 
   port = 8092;

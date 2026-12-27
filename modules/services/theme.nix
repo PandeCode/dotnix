@@ -38,21 +38,24 @@ let
     "F"
   ];
 
+  # hex by base16 slot and by role
+  named = lib.attrsets.getAttrs bases colors // palette;
+
   rgb =
-    base:
-    map (channel: lib.strings.toInt config.lib.stylix.colors."${base}-rgb-${channel}") [
-      "r"
-      "g"
-      "b"
+    hex:
+    map (i: lib.trivial.fromHexString (builtins.substring i 2 hex)) [
+      1
+      3
+      5
     ];
 
   # "h s% l%", the form shadcn-style apps keep their colors in
   hsl =
-    base:
+    hex:
     let
-      r = builtins.elemAt (rgb base) 0 / 255.0;
-      g = builtins.elemAt (rgb base) 1 / 255.0;
-      b = builtins.elemAt (rgb base) 2 / 255.0;
+      r = builtins.elemAt (rgb hex) 0 / 255.0;
+      g = builtins.elemAt (rgb hex) 1 / 255.0;
+      b = builtins.elemAt (rgb hex) 2 / 255.0;
       max = lib.lists.foldl' lib.trivial.max r [
         g
         b
@@ -92,6 +95,16 @@ let
     ) (lib.lists.range 0 13)
     ++ [ "var(--base07)" ];
 
+  # only what turns or shows a choice stays round. the id matches nothing, it
+  # outranks the apps' own !important
+  square = ''
+    *:not([type="radio"], [class*="spin" i], [class*="loader" i], [class*="loading" i], #none) {
+      &, &::before, &::after {
+        border-radius: 0 !important;
+      }
+    }
+  '';
+
   face = family: file: format: ''
     @font-face {
       font-family: "${family}";
@@ -124,6 +137,8 @@ let
       font-size: 0.8em;
       margin-left: 1px;
     }
+
+    ${square}
   '';
 
   root = pkgs.runCommand "dotnix-theme" { } ''
@@ -142,10 +157,10 @@ in
       if enable then
         {
           inherit colors root;
-          rgb = lib.attrsets.genAttrs bases rgb;
-          hsl = lib.attrsets.genAttrs bases hsl;
+          rgb = lib.attrsets.mapAttrs (_: rgb) named;
+          hsl = lib.attrsets.mapAttrs (_: hsl) named;
           font = name;
-          inherit mono palette;
+          inherit mono palette square;
           url = "https://theme.${home.domain}/theme.css";
           import = ''@import url("https://theme.${home.domain}/theme.css");'';
         }
@@ -153,9 +168,10 @@ in
         null;
     description = ''
       The stylix theme for web apps, or null without stylix: colors as hex,
-      rgb and hsl, the palette's roles, the font and code font names, the
-      stylesheet's url with css to import it, and its folder for apps that
-      only load styles from themselves.
+      the palette's roles, both as rgb and hsl, the font and code font names,
+      the stylesheet's url with css to import it, its folder for apps that
+      only load styles from themselves, and its square corners alone for apps
+      that can't take the rest.
     '';
   };
 
