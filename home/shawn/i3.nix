@@ -56,11 +56,15 @@ lib.modules.mkIf osConfig.dotnix.i3.enable {
     };
   };
 
-  xdg.configFile."i3status-rs/xconfig.toml".text = lib.strings.concatStringsSep "\n" [
-    statusHeader
-    (builtins.readFile ../../config/i3status-rs/xconfig.toml)
-    (builtins.readFile ../../config/i3status-rs/config.toml)
-  ];
+  xdg.configFile."i3status-rs/xconfig.toml" = {
+    text = lib.strings.concatStringsSep "\n" [
+      statusHeader
+      (builtins.readFile ../../config/i3status-rs/xconfig.toml)
+      (builtins.readFile ../../config/i3status-rs/config.toml)
+    ];
+    # restarts it in place, reloading i3 only recolors the bar around it
+    onChange = "${lib.meta.getExe' pkgs.procps "pkill"} -u $USER -USR2 -x '(\\.i3status-rs-wr|i3status-rs)' || true";
+  };
 
   xsession.windowManager.i3 = {
     extraConfig = ''

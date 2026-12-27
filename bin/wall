@@ -147,13 +147,16 @@
     (env "DISPLAY") (run "feh" "--bg-fill" img)
     (error "no graphical session")))
 
+# niri shows a blurred copy behind the overview, from a daemon of its own
+(defn backdrop [wall]
+  (when (awww-up? ["-n" "backdrop"])
+    (def fx (merge (effects) {:theme "nix" :convert ["-filter" "Gaussian" "-blur" "0x8"]}))
+    (show (first (transform (playable wall) fx)) "backdrop")))
+
 (defn shown [wall img done]
   (show img (env "NIRI_NAMESPACE"))
   (spit history (string wall "\n") :ab)
-  # niri shows a blurred copy behind the overview
-  (when (env "NIRI_SOCKET")
-    (def fx (merge (effects) {:theme "nix" :convert ["-filter" "Gaussian" "-blur" "0x8"]}))
-    (show (first (transform (playable wall) fx)) "backdrop"))
+  (when (env "NIRI_SOCKET") (backdrop wall))
   (def id (string/trim (or (try (slurp id-file) ([_] nil)) "")))
   (def label (if (empty? done) "" (string "[" (string/join done " ") "] ")))
   (def new-id (notify "Wallpaper Changed" (string label (basename img))
@@ -180,6 +183,7 @@
    "next" (fn [&] (step 1))
    "prev" (fn [&] (step -1))
    "random" (fn [&] (let [all (images)] (all (math/floor (* (math/random) (length all))))))
+   "backdrop" last-wall
    "set" os/realpath
    "color" color})
 
@@ -192,6 +196,7 @@ wall COMMAND
   random            a random one from the folder
   set IMAGE         this image
   color COLOR       a plain color, anything magick knows (red, #1e1e2e)
+  backdrop          only the blurred copy behind niri's overview again
   get-COMMAND       print the image the command would set, without setting it
 
   history: ~/.local/state/wallpaper-manager/wallpaper-history.log
@@ -223,7 +228,9 @@ variables
   (mkdirs converted)
   (mkdirs state)
   (try
-    (apply-wall (if arg (pick arg) (pick)) get-only)
+    (if (= command "backdrop")
+      (backdrop (last-wall))
+      (apply-wall (if arg (pick arg) (pick)) get-only))
     ([err]
       (spit (string state "/debug.log")
             (string (os/strftime "%Y-%m-%d %H:%M:%S" nil true) " [ERROR] " err "\n") :ab)

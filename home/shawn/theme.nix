@@ -224,6 +224,12 @@ let
   );
 
   mono = config.stylix.fonts.monospace.name;
+
+  # programs that read their files again on SIGUSR2. the name is a regex for
+  # the whole process name, which the kernel cuts at 15 characters
+  reload = name: "${lib.meta.getExe' pkgs.procps "pkill"} -u $USER -USR2 -x '${name}' || true";
+  reloadGhostty = reload "(\\.ghostty-wrappe|ghostty)";
+  reloadBtop = reload "btop";
   reloadWaybar = "${lib.meta.getExe' pkgs.procps "pkill"} -u $USER -USR2 waybar || true";
 
   windowColors = {
@@ -289,13 +295,16 @@ lib.modules.mkIf theme.enable {
     run ${setGf2Theme}
   '';
 
-  # ahead of the source line in shell.nix
-  home.file.".tmux.conf".text = lib.modules.mkBefore (
-    lib.strings.concatLines (
-      [ "set -g @theme stylix" ]
-      ++ lib.attrsets.mapAttrsToList (role: color: ''set -g @c_${role} "${color}"'') tmuxColors
-    )
-  );
+  home.file.".tmux.conf" = {
+    # ahead of the source line in shell.nix
+    text = lib.modules.mkBefore (
+      lib.strings.concatLines (
+        [ "set -g @theme stylix" ]
+        ++ lib.attrsets.mapAttrsToList (role: color: ''set -g @c_${role} "${color}"'') tmuxColors
+      )
+    );
+    onChange = "${lib.meta.getExe pkgs.tmux} source-file ~/.tmux.conf >/dev/null 2>&1 || true";
+  };
 
   programs.fish.interactiveShellInit = "fish_config theme choose dotnix";
 
@@ -344,18 +353,34 @@ lib.modules.mkIf theme.enable {
   ];
 
   xdg.configFile = {
-    "gowall/config.yml".text = builtins.toJSON {
-      EnableImagePreviewing = false;
-      themes = [
-        {
-          name = "nix";
-          inherit colors;
-        }
-      ];
+    "gowall/config.yml" = {
+      text = builtins.toJSON {
+        EnableImagePreviewing = false;
+        themes = [
+          {
+            name = "nix";
+            inherit colors;
+          }
+        ];
+      };
+      # in the background, recoloring takes a few seconds. activation has its
+      # own short PATH
+      onChange = ''
+        if [[ -n ''${WAYLAND_DISPLAY:-} ]]; then
+          SILENT=1 PATH=${config.home.profileDirectory}/bin:/run/current-system/sw/bin:$PATH \
+            ${lib.meta.getExe' pkgs.util-linux "setsid"} -f wall backdrop </dev/null >/dev/null 2>&1 || true
+        fi
+      '';
     };
 
     "fish/themes/dotnix.theme".text = fishTheme;
     "fzf/colors".text = "--color=${fzfColors}\n";
+
+    "ghostty/config" = lib.modules.mkIf config.programs.ghostty.enable { onChange = reloadGhostty; };
+    "ghostty/themes/stylix" = lib.modules.mkIf config.programs.ghostty.enable {
+      onChange = reloadGhostty;
+    };
+    "btop/themes/stylix.theme".onChange = reloadBtop;
 
     "stylix/font".text = config.stylix.fonts.sansSerif.name;
     "stylix/font-size".text = toString config.stylix.fonts.sizes.applications;
