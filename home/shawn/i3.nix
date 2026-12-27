@@ -9,24 +9,24 @@
 let
   mod = "Mod4";
 
-  c = config.lib.stylix.colors.withHashtag;
+  p = config.dotnix.theme.palette;
   font = config.stylix.fonts.sansSerif.name;
 
   statusHeader = ''
     [theme.overrides]
-    idle_bg = "${c.base00}"
-    idle_fg = "${c.base05}"
-    good_bg = "${c.base00}"
-    good_fg = "${c.base0B}"
-    warning_bg = "${c.base00}"
-    warning_fg = "${c.base0A}"
-    critical_bg = "${c.base00}"
-    critical_fg = "${c.base0F}"
-    info_bg = "${c.base00}"
-    info_fg = "${c.base0D}"
-    alternating_tint_bg = "${c.base01}"
-    alternating_tint_fg = "${c.base05}"
-    separator_bg = "${c.base00}"
+    idle_bg = "${p.bg}"
+    idle_fg = "${p.text}"
+    good_bg = "${p.bg}"
+    good_fg = "${p.ok}"
+    warning_bg = "${p.bg}"
+    warning_fg = "${p.warn}"
+    critical_bg = "${p.bg}"
+    critical_fg = "${p.error}"
+    info_bg = "${p.bg}"
+    info_fg = "${p.info}"
+    alternating_tint_bg = "${p.surface}"
+    alternating_tint_fg = "${p.text}"
+    separator_bg = "${p.bg}"
 
     [icons]
     icons            = "awesome6"
@@ -85,6 +85,12 @@ lib.modules.mkIf osConfig.dotnix.i3.enable {
       modifier = mod;
       window.titlebar = false;
 
+      # stylix draws it in base0D, the function blue
+      colors.focused = {
+        border = lib.modules.mkForce p.accent;
+        childBorder = lib.modules.mkForce p.accent;
+      };
+
       gaps = {
         smartBorders = "on";
         smartGaps = true;
@@ -113,34 +119,34 @@ lib.modules.mkIf osConfig.dotnix.i3.enable {
             size = 12.0;
           };
           colors = {
-            background = c.base00;
-            statusline = c.base05;
-            separator = c.base03;
+            background = p.bg;
+            statusline = p.text;
+            separator = p.dim;
 
             focusedWorkspace = {
-              border = c.base0A;
-              background = c.base0D;
-              text = c.base00;
+              border = p.accent;
+              background = p.accent;
+              text = p.bg;
             };
             activeWorkspace = {
-              border = c.base03;
-              background = c.base02;
-              text = c.base05;
+              border = p.dim;
+              background = p.raised;
+              text = p.text;
             };
             inactiveWorkspace = {
-              border = c.base02;
-              background = c.base01;
-              text = c.base04;
+              border = p.raised;
+              background = p.surface;
+              text = p.muted;
             };
             urgentWorkspace = {
-              border = c.base02;
-              background = c.base0F;
-              text = c.base00;
+              border = p.error;
+              background = p.error;
+              text = p.bg;
             };
             bindingMode = {
-              border = c.base02;
-              background = c.base0E;
-              text = c.base00;
+              border = p.keyword;
+              background = p.keyword;
+              text = p.bg;
             };
           };
         }

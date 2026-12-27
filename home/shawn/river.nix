@@ -1,12 +1,27 @@
-{ lib, osConfig, ... }:
+{
+  config,
+  lib,
+  osConfig,
+  ...
+}:
 
 let
   enum = name: { _enum = name; };
 
-  rgb = r: g: b: {
-    inherit r g b;
-    a = 1.0;
-  };
+  p = config.dotnix.theme.palette;
+
+  # "#rrggbb" as rill takes it, 0 to 255 each
+  rgb =
+    hex:
+    let
+      channel = start: lib.trivial.fromHexString (lib.strings.substring start 2 hex);
+    in
+    {
+      r = channel 1;
+      g = channel 3;
+      b = channel 5;
+      a = 1.0;
+    };
 
   super = {
     mod4 = true;
@@ -33,8 +48,8 @@ lib.modules.mkIf osConfig.dotnix.river.enable {
 
       border = {
         width = 3;
-        focused_color = rgb 141 214 0;
-        unfocused_color = rgb 160 160 160;
+        focused_color = rgb p.accent;
+        unfocused_color = rgb p.dim;
       };
 
       cursor = null;

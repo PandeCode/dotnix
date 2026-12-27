@@ -11,6 +11,7 @@
     ../wm/x11/home.nix
     ./browsers.nix
     ./modes.nix
+    ./theme.nix
     # keep-sorted end
   ];
 }

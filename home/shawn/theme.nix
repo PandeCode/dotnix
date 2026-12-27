@@ -9,9 +9,7 @@
 let
   c = config.lib.stylix.colors.withHashtag;
   theme = osConfig.dotnix.profiles.theme;
-  # a mode that turns stylix light (daylight) takes the hand-themed programs
-  # with it
-  p = if config.stylix.polarity == "light" then theme.palettes.light else theme.palette;
+  p = config.dotnix.theme.palette;
 
   bases = map (n: "base0${lib.strings.toUpper (lib.trivial.toHexString n)}") (lib.lists.range 0 15);
   colors = map (name: c.${name}) bases;
@@ -141,6 +139,12 @@ let
     }
     ++ [ "color-scheme: ${config.stylix.polarity} !important;" ]
   );
+
+  windowColors = {
+    active-color = p.accent;
+    inactive-color = p.dim;
+    urgent-color = p.error;
+  };
 
   # the roles for scripts, prefixed so sourcing them clobbers nothing
   roles = lib.attrsets.attrNames p;
@@ -300,14 +304,21 @@ lib.modules.mkIf theme.enable {
   };
 
   # stylix has no niri target (that came from niri-flake)
-  dotnix.niri.settings.layout = {
-    focus-ring = {
-      active-color = p.accent;
-      inactive-color = p.dim;
+  dotnix.niri.settings = {
+    layout = {
+      # behind the windows until awww has drawn the wallpaper
+      background-color = p.bg;
+      # tabs take their colors from the border
+      focus-ring = windowColors;
+      border = windowColors;
+      insert-hint.color = "${p.accent}80";
     };
-    border = {
+
+    overview.backdrop-color = p.bg;
+
+    recent-windows.highlight = {
       active-color = p.accent;
-      inactive-color = p.dim;
+      urgent-color = p.error;
     };
   };
 }
