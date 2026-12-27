@@ -2,6 +2,7 @@
   config,
   lib,
   osConfig,
+  pkgs,
   ...
 }:
 
@@ -63,7 +64,12 @@ let
     mkae = "make";
   };
 
-  aliases.j = "z";
+  aliases = {
+    j = "z";
+    # stdenv puts a bash without readline first in PATH of every dev shell,
+    # which breaks the prompt and completion when used by hand
+    bash = lib.meta.getExe pkgs.bashInteractive;
+  };
 
   withShells = {
     enable = true;
