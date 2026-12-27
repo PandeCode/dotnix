@@ -1,34 +1,35 @@
 auto-reload yes
-reload-on-start yes
 max-items 1000
 browser "xdg-open %u"
 
 show-read-feeds no
-open-in-new-tab no
-scroll-page-lines 6
-wrap-title yes
-wrap-description yes
+# for dates asc is the newest first
+article-sort-order date-asc
 
-date-format "%a %b %d %H:%M"
+datetime-format "%a %b %d %H:%M"
+feedlist-title-format "%t feeds | %u with unread | %U unread articles"
+articlelist-title-format "%T | %t articles | %u unread"
+
+# the terminal's colors, so a mode changes them too
+color background default default
+color listnormal default default
+color listnormal_unread default default bold
+color listfocus black blue
+color listfocus_unread black blue bold
+color info default default bold
+color title default default bold
+color article default default
 
 bind-key j down
 bind-key k up
 bind-key J pagedown
 bind-key K pageup
 bind-key o open
-bind-key v view
+bind-key v open-in-browser
 bind-key r reload
-bind-key A toggle-article-filters
-bind-key R reload-and-reload-hooks
-bind-key s savefeed
-bind-key m mark-read
-bind-key u mark-unread
-bind-key S toggle-save
 
-show-article-summary 1
-article-sort-order date
-article-sort-reverse yes
+# u still lists the urls inside an article
+bind m articlelist toggle-article-read "read"
+bind u articlelist toggle-article-read "unread"
 
-status-format "%u | %f feeds | %i items | %l unread"
-
-macro ,r set browser "mpv --no-terminal %u"; open ; set browser "xdg-open %u"
+macro r set browser "mpv --no-terminal %u" ; open-in-browser ; set browser "xdg-open %u"

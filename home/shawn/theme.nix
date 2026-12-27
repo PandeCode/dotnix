@@ -241,8 +241,6 @@ lib.modules.mkIf theme.enable {
   ''
   + builtins.readFile ../../config/swaync/style.css;
 
-  programs.newsboat.extraConfig = lib.modules.mkBefore "color background ${c.base00}";
-
   xdg.configFile = {
     "gowall/config.yml".text = builtins.toJSON {
       EnableImagePreviewing = false;
