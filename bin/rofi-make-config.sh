@@ -1,30 +1,18 @@
 #!/usr/bin/env bash
 
-# shellcheck disable=SC1091 # code is irrelevant because reasons
+# shellcheck disable=SC1091,SC2154 # code is irrelevant because reasons
 
 image=$(wall get-last)
 font=$(cat ~/.config/stylix/font)
+size=$(cat ~/.config/stylix/font-size)
 
-source "$HOME/.config/stylix/style.sh"
-source "$HOME/.config/stylix/palette.sh" 2>/dev/null
-
-base00="${base00:-#000000}"
-base01="${base01:-#1c1f24}"
-base02="${base02:-#2c313a}"
-base04="${base04:-#565c64}"
-base05="${base05:-#abb2bf}"
-base07="${base07:-#c8ccd4}"
-base0B="${base0B:-#89ca78}"
-base0D="${base0D:-#61afef}"
-base0E="${base0E:-#d55fde}"
-muted="${palette_muted:-$base04}"
-accent="${palette_accent:-$base0D}"
+source "$HOME/.config/stylix/palette.sh"
 
 # laid out like an nvim window: modes in the tabline, the list as the
 # completion menu, then the statusline and the command line
 cat <<EOF >/tmp/launcher.rasi
 configuration {
-  font: "$font 12";
+  font: "$font $size";
   modi: "drun,run,filebrowser,window,calc";
 }
 
@@ -34,15 +22,15 @@ configuration {
   padding: 0;
   spacing: 0;
 
-  bg: $base00;
-  panel: $base01;
-  line: $base02;
-  dim: $muted;
-  fg: $base05;
-  fg-alt: $base07;
-  insert: $base0B;
-  accent: $accent;
-  colon: $base0E;
+  bg: $palette_bg;
+  panel: $palette_surface;
+  line: $palette_raised;
+  dim: $palette_muted;
+  fg: $palette_text;
+  fg-alt: $palette_bright;
+  insert: $palette_string;
+  accent: $palette_accent;
+  colon: $palette_keyword;
 
   background-color: transparent;
   text-color: @fg;
@@ -54,7 +42,7 @@ window {
   background-color: @bg;
   border: 1px;
   border-color: @line;
-  border-radius: 6px;
+  border-radius: 0;
 }
 
 mainbox {

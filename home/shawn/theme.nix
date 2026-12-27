@@ -140,6 +140,9 @@ let
     ++ [ "color-scheme: ${config.stylix.polarity} !important;" ]
   );
 
+  mono = config.stylix.fonts.monospace.name;
+  reloadWaybar = "${lib.meta.getExe' pkgs.procps "pkill"} -u $USER -USR2 waybar || true";
+
   windowColors = {
     active-color = p.accent;
     inactive-color = p.dim;
@@ -221,6 +224,7 @@ lib.modules.mkIf theme.enable {
     };
 
     "stylix/font".text = config.stylix.fonts.sansSerif.name;
+    "stylix/font-size".text = toString config.stylix.fonts.sizes.applications;
 
     "stylix/style.sh".text = lib.strings.concatLines (map (name: "export ${name}=${c.${name}}") bases);
 
@@ -244,11 +248,27 @@ lib.modules.mkIf theme.enable {
       ${lib.strings.concatLines (map (role: "  ${role} = '${p.${role}}',") roles)}}
     '';
 
-    # config/waybar/style.css imports it. a mode changes only this file of
-    # waybar's, so it is the one that has to tell waybar to reload
+    # config/waybar/style.css imports these two. a mode changes only them of
+    # waybar's files, so they are the ones that have to tell waybar to reload
     "waybar/palette.css" = lib.modules.mkIf config.programs.waybar.enable {
       text = lib.strings.concatLines (map (role: "@define-color ${role} ${p.${role}};") roles);
-      onChange = "${lib.meta.getExe' pkgs.procps "pkill"} -u $USER -USR2 waybar || true";
+      onChange = reloadWaybar;
+    };
+
+    # the mono font shrinks the nixos logo to one cell, propo draws it as big
+    # as the text
+    "waybar/font.css" = lib.modules.mkIf config.programs.waybar.enable {
+      text = ''
+        * {
+          font-family: "${mono}", monospace;
+          font-size: ${toString (config.stylix.fonts.sizes.desktop * 4 / 3)}px;
+        }
+
+        #custom-nixos {
+          font-family: "${lib.strings.replaceStrings [ "Font Mono" ] [ "Font Propo" ] mono}", monospace;
+        }
+      '';
+      onChange = reloadWaybar;
     };
   };
 

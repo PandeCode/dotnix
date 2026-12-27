@@ -116,7 +116,7 @@ lib.modules.mkIf osConfig.dotnix.i3.enable {
               font
               "monospace"
             ];
-            size = 12.0;
+            size = config.stylix.fonts.sizes.applications * 1.0;
           };
           colors = {
             background = p.bg;

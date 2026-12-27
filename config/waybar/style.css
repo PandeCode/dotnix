@@ -1,12 +1,12 @@
 @import "palette.css";
+@import "font.css";
 
-/* colors come only from palette.css, one @define-color per theme role.
+/* colors come only from palette.css, one @define-color per theme role, and
+ * fonts from font.css.
  * a status module is in the bar twice: "name#pre" (class .pre) is its icon
  * and takes a hue, "name" is its value */
 
 * {
-  font-family: "FantasqueSansM Nerd Font Mono", monospace;
-  font-size: 13px;
   font-weight: normal;
   border: none;
   border-radius: 0;
@@ -72,10 +72,8 @@ tooltip label {
   color: @number;
 }
 
-/* the nixos logo, a click opens rofi-menu.sh. the mono font shrinks the
- * glyph to one cell, propo draws it as big as the text */
+/* the nixos logo, a click opens rofi-menu.sh */
 #custom-nixos {
-  font-family: "FantasqueSansM Nerd Font Propo", monospace;
   color: @func;
 }
 
