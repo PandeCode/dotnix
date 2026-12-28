@@ -60,6 +60,11 @@ in
 
     services.onlyoffice = {
       enable = true;
+      # its converter is built on node's v8 and doesn't compile with the one
+      # in node 26, which is nixpkgs' default now
+      package = pkgs.onlyoffice-documentserver.override {
+        callPackage = path: args: pkgs.callPackage path (args // { nodejs-slim = pkgs.nodejs-slim_24; });
+      };
       hostname = "office.${domain}";
       jwtSecretFile = cfg.secretFile;
       securityNonceFile = "${secrets}/nonce.conf";
