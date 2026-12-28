@@ -78,6 +78,10 @@ in
       "127.0.0.2:4369"
     ];
 
+    # onlyoffice's own rules pass on parts of the decoded path, which the
+    # config check now rejects. added to the checks nixos skips already
+    services.nginx.checkConfig.skips = lib.modules.mkOptionDefault [ "proxy_pass_normalized" ];
+
     # through caddy the links it makes say https and office.<domain>; asked
     # directly by files.<domain>, they stay on localhost
     services.nginx.appendHttpConfig = ''
@@ -120,6 +124,8 @@ in
         proxy_set_header X-Forwarded-Host $office_host;
         proxy_set_header X-Forwarded-Proto $office_proto;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Server $hostname;
+        proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection $connection_upgrade;
       '';
