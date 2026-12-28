@@ -424,11 +424,11 @@
         "zig-overlay": "zig-overlay"
       },
       "locked": {
-        "lastModified": 1798406137,
-        "narHash": "sha256-C33Q78kNB2Lk43G17NbiAwD7/opjpmUs3xOuNQgXMiU=",
+        "lastModified": 1798498738,
+        "narHash": "sha256-d2zTOgu4V3dJk3K9o6NUr9CISu8bSTPIFTwClvTiAuA=",
         "owner": "PandeCode",
         "repo": "nixbuilds",
-        "rev": "41c2e6ec59c759bca55e862f41cf3f82a00ec429",
+        "rev": "1aa68deffff6eb94fe3c521f298a1f969f78f6d9",
         "type": "github"
       },
       "original": {
