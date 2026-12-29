@@ -10,6 +10,19 @@
 let
   cfg = config.dotnix.profiles.ios;
   inherit (config.dotnix) user;
+
+  # 1.15.1, the newest release, doesn't compile on linux 7.4, evdi's main does.
+  # it also has the patch nixpkgs adds. drop this once nixpkgs is past 1.15.1
+  evdi = config.boot.kernelPackages.evdi.overrideAttrs {
+    version = "1.15.1-unstable-2026-11-23";
+    src = pkgs.fetchFromGitHub {
+      owner = "DisplayLink";
+      repo = "evdi";
+      rev = "bd30781170116687cc6bc8615231dc8a9ab74205";
+      hash = "sha256-f0RYmDbF5wdCEcfaNuv+7SdrDmbFluSTRSM9hIRo1Lk=";
+    };
+    patches = [ ];
+  };
 in
 
 {
@@ -28,7 +41,7 @@ in
     ];
 
     boot = {
-      extraModulePackages = [ config.boot.kernelPackages.evdi ];
+      extraModulePackages = [ evdi ];
       kernelModules = [ "evdi" ];
       extraModprobeConfig = "options evdi initial_device_count=1";
     };
