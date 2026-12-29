@@ -93,7 +93,12 @@ lib.modules.mkIf osConfig.dotnix.profiles.apps.enable {
     };
 
     lf.enable = true;
-    ranger.enable = true;
+    ranger = {
+      enable = true;
+      # it is ranger-fm on pypi, which nixpkgs' new name check trips over.
+      # nixpkgs master skips the check too
+      package = pkgs.ranger.overridePythonAttrs { dontCheckPythonMetadata = true; };
+    };
     xplr.enable = true;
     zathura = {
       enable = true;
