@@ -21,7 +21,6 @@ const flakes = .{
      .{ .path = "~/dotnix",        .url = null, },
      .{ .path = "~/dotnix-private", .url = "dotnix-private" },
      .{ .path = "~/hermes",        .url = null, },
-     .{ .path = "~/libys",         .url = null, },
 };
 // zig fmt: on
 

@@ -325,34 +325,6 @@
         "type": "github"
       }
     },
-    "libys": {
-      "inputs": {
-        "nixbuilds": [
-          "nixbuilds"
-        ],
-        "nixpkgs": [
-          "libys",
-          "nixbuilds",
-          "nixpkgs"
-        ],
-        "nixutils": [
-          "nixutils"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795118279,
-        "narHash": "sha256-eNUVsPo081Kb2APc9qkEF4oH01DNMv6p9jVgS7VIGFY=",
-        "owner": "PandeCode",
-        "repo": "libys",
-        "rev": "8e944df1073166ba2203d02120f92de923a04498",
-        "type": "github"
-      },
-      "original": {
-        "owner": "PandeCode",
-        "repo": "libys",
-        "type": "github"
-      }
-    },
     "neovim-nightly-overlay": {
       "inputs": {
         "flake-parts": "flake-parts",
@@ -558,7 +530,6 @@
         "hermes": "hermes",
         "home-manager": "home-manager",
         "jovian": "jovian",
-        "libys": "libys",
         "nix-index-database": "nix-index-database",
         "nixbuilds": "nixbuilds",
         "nixos-hardware": "nixos-hardware",

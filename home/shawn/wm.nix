@@ -246,8 +246,6 @@ in
         ];
         "3" = [
           "ModernGL"
-          "Emacs"
-          "emacs"
           "neovide"
           "Code"
           "Code - Insiders"

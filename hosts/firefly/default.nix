@@ -65,8 +65,6 @@
   };
   users.users.shawn.linger = true;
 
-  programs.libys.enable = false;
-
   # the second drive: music, backups, anything big. nofail, so a dead drive
   # costs the services on it, not the boot
   fileSystems."/srv" = {

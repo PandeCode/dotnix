@@ -49,18 +49,6 @@
       };
     };
 
-    # emacs
-    libys = {
-      type = "github";
-      owner = "PandeCode";
-      repo = "libys";
-
-      inputs = {
-        nixbuilds.follows = "nixbuilds";
-        nixutils.follows = "nixutils";
-      };
-    };
-
     ### system
     # manage userspace with nix
     home-manager = {

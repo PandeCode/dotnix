@@ -61,32 +61,23 @@ in
     zramSwap.enable = true;
     systemd.oomd.enable = true;
 
-    programs =
-      let
+    programs = {
+      hermes = {
+        enable = true;
+        defaultEditor = true;
         nixd.nixos = ''(builtins.getFlake "${config.dotnix.flakePath}").nixosConfigurations.${config.networking.hostName}.options'';
-      in
-      {
-        hermes = {
-          enable = true;
-          defaultEditor = true;
-          inherit nixd;
-        };
-
-        libys = {
-          enable = mkDefault true;
-          inherit nixd;
-        };
-
-        nix-index-database.comma.enable = true;
-
-        # login shells stay bash; the terminal starts fish
-        fish.enable = true;
-        gnupg.agent = {
-          enable = true;
-          enableSSHSupport = true;
-        };
-        mtr.enable = true;
       };
+
+      nix-index-database.comma.enable = true;
+
+      # login shells stay bash; the terminal starts fish
+      fish.enable = true;
+      gnupg.agent = {
+        enable = true;
+        enableSSHSupport = true;
+      };
+      mtr.enable = true;
+    };
 
     services.ananicy = {
       enable = true;
