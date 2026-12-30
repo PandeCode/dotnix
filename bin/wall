@@ -137,13 +137,9 @@
   (def ns (if namespace ["-n" namespace] []))
   (cond
     (env "WAYLAND_DISPLAY")
-    (cond
-      (awww-up? ns) (run "awww" "img" img ;ns "--transition-type" "wipe")
-      (run "pgrep" "-x" "swaybg")
-      (do
-        (run "pkill" "-x" "swaybg")
-        (os/execute ["setsid" "-f" "swaybg" "-i" img "-m" "fill"] :p))
-      (error "no wallpaper daemon running (awww or swaybg)"))
+    (if (awww-up? ns)
+      (run "awww" "img" img ;ns "--transition-type" "wipe")
+      (error "awww-daemon is not running"))
     (env "DISPLAY") (run "feh" "--bg-fill" img)
     (error "no graphical session")))
 

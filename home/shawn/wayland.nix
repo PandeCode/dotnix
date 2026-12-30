@@ -54,7 +54,6 @@ lib.modules.mkIf osConfig.dotnix.wayland.enable {
     hyprpicker
     slurp
     sunsetr
-    swaybg
     wayvnc
     wdisplays
     wev

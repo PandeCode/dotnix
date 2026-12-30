@@ -22,7 +22,6 @@ lib.modules.mkIf osConfig.dotnix.x11.enable {
       haskellPackages.greenclip
       libxcvt
       maim
-      paperview
       picom-pijulius
       scrot
       slop
@@ -33,7 +32,6 @@ lib.modules.mkIf osConfig.dotnix.x11.enable {
       xmenu
       xmodmap
       xtitle
-      xwinwrap
     ];
   };
 
