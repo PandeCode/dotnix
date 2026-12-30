@@ -3,6 +3,7 @@
   lib,
   osConfig,
   pkgs,
+  self,
   ...
 }:
 
@@ -11,7 +12,7 @@ let
   theme = osConfig.dotnix.profiles.theme;
   p = config.dotnix.theme.palette;
 
-  bases = map (n: "base0${lib.strings.toUpper (lib.trivial.toHexString n)}") (lib.lists.range 0 15);
+  bases = self.lib.base16Names;
   colors = map (name: c.${name}) bases;
 
   # gf2 wants bare hex
