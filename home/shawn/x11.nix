@@ -23,7 +23,6 @@ lib.modules.mkIf osConfig.dotnix.x11.enable {
       libxcvt
       maim
       picom-pijulius
-      scrot
       slop
       xclip
       xcolor
