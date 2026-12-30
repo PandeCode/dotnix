@@ -1,5 +1,4 @@
 {
-  config,
   inputs,
   lib,
   osConfig,
@@ -8,26 +7,7 @@
 }:
 
 let
-  inherit (config.dotnix.wm) terminal;
-
   spicePkgs = inputs.spicetify-nix.legacyPackages.${pkgs.stdenv.hostPlatform.system};
-
-  spotify-player = config.programs.spotify-player.package;
-  inTerminal = term: {
-    name = "${spotify-player.pname} (${term})";
-    comment = spotify-player.meta.description;
-    exec = "${term} -e ${lib.meta.getExe spotify-player}";
-    icon = "mpv";
-    terminal = false;
-    type = "Application";
-    categories = [
-      "Audio"
-      "AudioVideo"
-      "ConsoleOnly"
-      "Music"
-      "Player"
-    ];
-  };
 in
 
 {
@@ -58,21 +38,6 @@ in
         ];
       };
 
-      spotify-player = {
-        enable = true;
-        settings = {
-          playback_window_position = "Top";
-          copy_command = {
-            command = "cs";
-            args = [ ];
-          };
-          device = {
-            audio_cache = true;
-            normalization = true;
-          };
-        };
-      };
-
       spicetify = {
         enable = true;
         enabledCustomApps = with spicePkgs.apps; [
@@ -97,22 +62,6 @@ in
           shuffle
         ];
       };
-    };
-
-    services.librespot = {
-      enable = true;
-      settings = {
-        name = "Librespot";
-        device-type = "gameconsole";
-        initial-volume = 75;
-        bitrate = 320;
-        enable-volume-normalisation = true;
-      };
-    };
-
-    xdg.desktopEntries = {
-      "${spotify-player.pname}-${terminal}" = inTerminal terminal;
-      "${spotify-player.pname}-xterm" = inTerminal (lib.meta.getExe pkgs.xterm);
     };
 
     home.packages = with pkgs; [
