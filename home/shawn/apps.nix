@@ -144,7 +144,6 @@ lib.modules.mkIf osConfig.dotnix.profiles.apps.enable {
     # keep-sorted start
     (tesseract.override { enableLanguages = [ "eng" ]; })
     cage
-    comic-mandown
     dejsonlz4
     freerdp
     gnome-clocks
