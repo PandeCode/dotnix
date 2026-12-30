@@ -182,7 +182,6 @@ in
         "_KDE_NET_WM_WINDOW_TYPE_OVERRIDE"
         "_NET_WM_WINDOW_TYPE_NORMAL"
 
-        "vimb"
         "Pqiv"
         "feh"
         "hyprbind"

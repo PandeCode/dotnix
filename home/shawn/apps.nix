@@ -164,7 +164,6 @@ lib.modules.mkIf osConfig.dotnix.profiles.apps.enable {
     sqlite
     statix
     typst
-    vimb
     webex
     xdg-utils
     zoom-us
