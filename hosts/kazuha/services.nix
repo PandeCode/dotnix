@@ -14,7 +14,7 @@ in
     # the device ids are private
     services.syncthing = {
       enable = true;
-      folders.main = "/home/${user}/vaults/main";
+      folders.main = "${config.users.users.${user}.home}/vaults/main";
       lan = true;
     };
   };
@@ -55,7 +55,7 @@ in
 
   # remote desktop only over tailscale: xrdp, weylus, wayvnc. kde connect
   # and avahi open their own
-  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [
+  networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [
     3389
     1701
     9001

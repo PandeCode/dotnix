@@ -1,5 +1,5 @@
 # ASUS TUF, Intel with an RTX 2050; a server now, lid shut
-{ inputs, ... }:
+{ config, inputs, ... }:
 
 {
   imports = [
@@ -59,11 +59,11 @@
   services.tailscale = {
     useRoutingFeatures = "client";
     extraSetFlags = [
-      "--operator=shawn"
+      "--operator=${config.dotnix.user}"
       "--exit-node="
     ];
   };
-  users.users.shawn.linger = true;
+  users.users.${config.dotnix.user}.linger = true;
 
   # the second drive: music, backups, anything big. nofail, so a dead drive
   # costs the services on it, not the boot

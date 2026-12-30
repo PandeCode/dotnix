@@ -29,7 +29,9 @@ in
         if cfg.hostKey then
           { sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ]; }
         else
-          { keyFile = mkDefault "/home/${config.dotnix.user}/.config/sops/age/keys.txt"; };
+          {
+            keyFile = mkDefault "${config.users.users.${config.dotnix.user}.home}/.config/sops/age/keys.txt";
+          };
     };
 
     environment.systemPackages = mkIf (config.sops.secrets != { }) [ pkgs.sops ];
