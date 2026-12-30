@@ -298,8 +298,6 @@ in
 
     wayland = {
       startup = [
-        "wl-paste --type text --watch cliphist store"
-        "wl-paste --type image --watch cliphist store"
         "awww-daemon"
         "wall last"
         "sunsetr"
