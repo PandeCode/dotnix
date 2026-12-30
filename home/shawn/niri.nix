@@ -68,7 +68,6 @@ lib.modules.mkIf osConfig.dotnix.niri.enable {
             { app-id = "feh"; }
             { app-id = "pqiv"; }
             { app-id = "Pqiv"; }
-            { app-id = "nsxiv"; }
           ];
         }
         // onDisplay 10 10 "top-right"

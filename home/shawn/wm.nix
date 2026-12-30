@@ -185,7 +185,6 @@ in
         "vimb"
         "Pqiv"
         "feh"
-        "nsxiv"
         "hyprbind"
         "dragon-drop"
         "yazi.picker"

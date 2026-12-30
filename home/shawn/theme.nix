@@ -351,18 +351,6 @@ lib.modules.mkIf theme.enable {
   ''
   + builtins.readFile ../../config/swaync/style.css;
 
-  # stylix sets sxiv's names, nsxiv has its own. the foreground is the frame
-  # of the selected thumbnail
-  xresources.properties = {
-    "Nsxiv.window.background" = p.bg;
-    "Nsxiv.window.foreground" = p.accent;
-    "Nsxiv.mark.foreground" = p.warn;
-    "Nsxiv.bar.background" = p.surface;
-    "Nsxiv.bar.foreground" = p.text;
-    "Nsxiv.bar.font" =
-      "${config.stylix.fonts.sansSerif.name}-${toString config.stylix.fonts.sizes.applications}";
-  };
-
   # stylix has the function blue here
   programs.lazygit.settings.gui.theme.activeBorderColor = lib.modules.mkForce [
     p.accent
