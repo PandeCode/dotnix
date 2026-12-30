@@ -17,8 +17,9 @@ let
   inherit (import ../types.nix { inherit lib; })
     actionBinds
     bind
-    duplicateBinds
+    directions
     knownActions
+    uniqueBinds
     ;
 
   cfg = config.dotnix.niri;
@@ -181,10 +182,7 @@ in
 
   config = lib.modules.mkIf cfg.enable {
     assertions = [
-      {
-        assertion = duplicateBinds allBinds == [ ];
-        message = "niri: bound more than once: ${lib.strings.concatStringsSep ", " (duplicateBinds allBinds)}";
-      }
+      (uniqueBinds "niri" allBinds)
       (knownActions config.dotnix.wm "niri" cfg.actions)
     ];
 
@@ -226,17 +224,10 @@ in
           ];
         }
         // lib.attrsets.mergeAttrsList (
-          map
-            (d: {
-              "focus-monitor-${d}"."focus-monitor-${d}" = { };
-              "move-to-monitor-${d}"."move-column-to-monitor-${d}" = { };
-            })
-            [
-              "left"
-              "right"
-              "down"
-              "up"
-            ]
+          map (d: {
+            "focus-monitor-${d}"."focus-monitor-${d}" = { };
+            "move-to-monitor-${d}"."move-column-to-monitor-${d}" = { };
+          }) directions
         )
       );
 

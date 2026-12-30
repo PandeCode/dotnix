@@ -4,7 +4,7 @@ let
   inherit (lib.options) mkOption;
   inherit (lib) types;
 
-  inherit (import ./types.nix { inherit lib; }) bind chord;
+  inherit (import ./types.nix { inherit lib; }) bind chord directions;
 
   action =
     description:
@@ -18,12 +18,7 @@ let
   directional =
     prefix: what:
     lib.attrsets.listToAttrs (
-      map (d: lib.attrsets.nameValuePair "${prefix}-${d}" (action "${what} ${d}.")) [
-        "left"
-        "right"
-        "down"
-        "up"
-      ]
+      map (d: lib.attrsets.nameValuePair "${prefix}-${d}" (action "${what} ${d}.")) directions
     );
 
   workspaceMods =

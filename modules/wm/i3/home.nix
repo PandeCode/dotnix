@@ -6,8 +6,9 @@ let
   inherit (import ../types.nix { inherit lib; })
     actionBinds
     bind
-    duplicateBinds
+    directions
     knownActions
+    uniqueBinds
     ;
 
   cfg = config.dotnix.i3;
@@ -102,28 +103,18 @@ in
           reload = "reload";
         }
         // lib.attrsets.mergeAttrsList (
-          map
-            (d: {
-              "focus-${d}" = "focus ${d}";
-              "move-${d}" = "move ${d}";
-              "focus-monitor-${d}" = "focus output ${d}";
-              "move-to-monitor-${d}" = "move container to output ${d}";
-            })
-            [
-              "left"
-              "right"
-              "down"
-              "up"
-            ]
+          map (d: {
+            "focus-${d}" = "focus ${d}";
+            "move-${d}" = "move ${d}";
+            "focus-monitor-${d}" = "focus output ${d}";
+            "move-to-monitor-${d}" = "move container to output ${d}";
+          }) directions
         )
       );
     };
 
     assertions = [
-      {
-        assertion = duplicateBinds allBinds == [ ];
-        message = "i3: bound more than once: ${lib.strings.concatStringsSep ", " (duplicateBinds allBinds)}";
-      }
+      (uniqueBinds "i3" allBinds)
       (knownActions config.dotnix.wm "i3" cfg.actions)
     ];
 

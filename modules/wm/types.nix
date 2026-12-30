@@ -21,14 +21,26 @@ let
 in
 
 {
-  duplicateBinds =
-    binds:
+  directions = [
+    "left"
+    "right"
+    "down"
+    "up"
+  ];
+
+  # an assertion that no key is bound twice in one window manager
+  uniqueBinds =
+    name: binds:
     let
       combo =
         b: lib.strings.concatStringsSep "+" (lib.lists.sort lib.trivial.lessThan b.mods ++ [ b.key ]);
       combos = map combo binds;
+      twice = lib.lists.unique (lib.lists.filter (c: lib.lists.count (x: x == c) combos > 1) combos);
     in
-    lib.lists.unique (lib.lists.filter (c: lib.lists.count (x: x == c) combos > 1) combos);
+    {
+      assertion = twice == [ ];
+      message = "${name}: bound more than once: ${lib.strings.concatStringsSep ", " twice}";
+    };
 
   # dotnix.wm.actions and .workspaces as the binds of one window manager.
   # commands holds what that window manager runs for each action it has,
