@@ -241,6 +241,22 @@ let
 
   # the roles for scripts, prefixed so sourcing them clobbers nothing
   roles = lib.attrsets.attrNames p;
+
+  # ~/.config/stylix/<file>.sh, .scss and .lua, one line per name
+  exports =
+    file: prefix: table: names:
+    let
+      each = line: lib.strings.concatLines (map (name: line name table.${name}) names);
+      sep = mark: lib.strings.optionalString (prefix != "") "${prefix}${mark}";
+    in
+    {
+      "stylix/${file}.sh".text = each (name: color: "export ${sep "_"}${name}=${color}");
+      "stylix/${file}.scss".text = each (name: color: "\$${sep "-"}${name}: ${color};");
+      "stylix/${file}.lua".text = ''
+        return {
+        ${each (name: color: "  ${name} = '${color}',")}}
+      '';
+    };
 in
 
 lib.modules.mkIf theme.enable {
@@ -387,28 +403,6 @@ lib.modules.mkIf theme.enable {
     "stylix/font-size".text = toString config.stylix.fonts.sizes.applications;
     "stylix/icon-theme".text = config.gtk.iconTheme.name;
 
-    "stylix/style.sh".text = lib.strings.concatLines (map (name: "export ${name}=${c.${name}}") bases);
-
-    "stylix/style.scss".text = lib.strings.concatLines (map (name: "\$${name}: ${c.${name}};") bases);
-
-    "stylix/style.lua".text = ''
-      return {
-      ${lib.strings.concatLines (map (name: "  ${name} = '${c.${name}}',") bases)}}
-    '';
-
-    "stylix/palette.sh".text = lib.strings.concatLines (
-      map (role: "export palette_${role}=${p.${role}}") roles
-    );
-
-    "stylix/palette.scss".text = lib.strings.concatLines (
-      map (role: "\$palette-${role}: ${p.${role}};") roles
-    );
-
-    "stylix/palette.lua".text = ''
-      return {
-      ${lib.strings.concatLines (map (role: "  ${role} = '${p.${role}}',") roles)}}
-    '';
-
     # config/waybar/style.css imports these two. a mode changes only them of
     # waybar's files, so they are the ones that have to tell waybar to reload
     "waybar/palette.css" = lib.modules.mkIf config.programs.waybar.enable {
@@ -431,39 +425,41 @@ lib.modules.mkIf theme.enable {
       '';
       onChange = reloadWaybar;
     };
-  };
 
-  # the password prompt
-  xdg.configFile."hypr/hyprtoolkit.conf" = lib.modules.mkIf osConfig.dotnix.wayland.enable {
-    text =
-      let
-        rgb = color: "rgb(${lib.strings.removePrefix "#" color})";
-        size = config.stylix.fonts.sizes.popups;
-      in
-      lib.generators.toKeyValue { } {
-        background = rgb p.bg;
-        base = rgb p.surface;
-        # borders and the details box, which has dimmed text on it
-        alternate_base = rgb p.raised;
-        text = rgb p.text;
-        # only drawn on the accent
-        bright_text = rgb p.bg;
-        link_text = rgb p.accent;
-        accent = rgb p.accent;
-        accent_secondary = rgb p.accent;
-        rounding_large = 0;
-        rounding_small = 0;
+    # the password prompt
+    "hypr/hyprtoolkit.conf" = lib.modules.mkIf osConfig.dotnix.wayland.enable {
+      text =
+        let
+          rgb = color: "rgb(${lib.strings.removePrefix "#" color})";
+          size = config.stylix.fonts.sizes.popups;
+        in
+        lib.generators.toKeyValue { } {
+          background = rgb p.bg;
+          base = rgb p.surface;
+          # borders and the details box, which has dimmed text on it
+          alternate_base = rgb p.raised;
+          text = rgb p.text;
+          # only drawn on the accent
+          bright_text = rgb p.bg;
+          link_text = rgb p.accent;
+          accent = rgb p.accent;
+          accent_secondary = rgb p.accent;
+          rounding_large = 0;
+          rounding_small = 0;
 
-        font_family = config.stylix.fonts.sansSerif.name;
-        font_family_monospace = mono;
-        font_size = size;
-        small_font_size = size - 1;
-        h1_size = size + 8;
-        h2_size = size + 4;
-        h3_size = size + 2;
-        icon_theme = config.gtk.iconTheme.name;
-      };
-  };
+          font_family = config.stylix.fonts.sansSerif.name;
+          font_family_monospace = mono;
+          font_size = size;
+          small_font_size = size - 1;
+          h1_size = size + 8;
+          h2_size = size + 4;
+          h3_size = size + 2;
+          icon_theme = config.gtk.iconTheme.name;
+        };
+    };
+  }
+  // exports "style" "" c bases
+  // exports "palette" "palette" p roles;
 
   # the x11 popups, picked by name in modules/profiles/desktop.nix. gtk draws
   # what is left out here from its own theme
