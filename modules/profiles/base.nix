@@ -103,7 +103,6 @@ in
         caligula
         cmatrix
         cyme
-        difftastic
         duf
         dust
         expect
@@ -131,8 +130,6 @@ in
         net-tools
         nh
         nix-init
-        nix-output-monitor
-        nix-prefetch-github
         numbat
         nurl
         p7zip
@@ -149,11 +146,9 @@ in
         rom
         socat
         systemctl-tui
-        sysz
         tldr
         tmux
         tre-command
-        ueberzug
         unzip
         usbutils
         wget

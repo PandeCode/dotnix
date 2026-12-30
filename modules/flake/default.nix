@@ -92,7 +92,6 @@ in
       packages = [
         pkgs.just
         pkgs.nh
-        pkgs.nix-output-monitor
         pkgs.rom
         self.formatter.${pkgs.stdenv.hostPlatform.system}
       ];
