@@ -97,13 +97,6 @@ in
           shuffle
         ];
       };
-
-      newsboat = {
-        enable = true;
-        autoFetchArticles.enable = true;
-        extraConfig = builtins.readFile ../../config/newsboat/config;
-        urls = import ./feeds.nix;
-      };
     };
 
     services.librespot = {
