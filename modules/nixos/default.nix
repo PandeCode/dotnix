@@ -1,4 +1,9 @@
-{ inputs, ... }:
+{
+  inputs,
+  lib,
+  self,
+  ...
+}:
 
 {
   imports = [
@@ -14,14 +19,11 @@
     ./upgrade.nix
     ./users.nix
     # keep-sorted end
-
+  ]
+  # the drop-in modules, from the one list in modules/flake
+  ++ lib.attrsets.attrValues self.nixosModules
+  ++ [
     # keep-sorted start
-    ../hardware/amd.nix
-    ../hardware/nvidia.nix
-    ../wm/i3/nixos.nix
-    ../wm/niri/nixos.nix
-    ../wm/wayland/nixos.nix
-    ../wm/x11/nixos.nix
     inputs.hermes.nixosModules.default
     inputs.home-manager.nixosModules.home-manager
     inputs.nix-index-database.nixosModules.default
