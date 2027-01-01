@@ -3,6 +3,7 @@
     ../../modules/home
 
     # keep-sorted start
+    ./app-themes.nix
     ./apps.nix
     ./browsers.nix
     ./desktop.nix

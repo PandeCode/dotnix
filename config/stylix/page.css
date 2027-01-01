@@ -1,0 +1,318 @@
+@font-face {
+    font-family: Lexend;
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/lexend-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: Lexend;
+    font-weight: 500;
+    font-display: swap;
+    src: url("/fonts/lexend-latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Fantasque Sans Mono";
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/fantasque-sans-mono-latin-400-normal.woff2") format("woff2");
+}
+
+html {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+}
+
+/* no width or padding here: subsites like shaderbattle use the whole
+   page, and pandoc's own css already sets the reading column (maxwidth in
+   pandoc.yaml) */
+body {
+    font-size: 16px;
+    line-height: 1.6;
+    hyphens: manual;
+}
+
+/* main.js still toggles these; the colors come from the variables above */
+body.light-mode,
+body.dark-mode {
+    background-color: var(--bg);
+    color: var(--text);
+}
+
+p {
+    max-width: 62ch;
+}
+
+/* links */
+
+a,
+a:visited {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* links that leave the site point up and out */
+a[href^="http"]::after {
+    content: "\2197";
+    font-size: 0.8em;
+    margin-left: 1px;
+}
+
+/* empty links, subsites linked by full url and pandoc's code line anchors
+   stay bare */
+a:empty::after,
+a[href^="https://d3bug64.codeberg.page"]::after,
+.sourceCode a::after,
+a.footnote-ref::after,
+a.footnote-back::after,
+a.anchor::after {
+    content: none;
+}
+
+a:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+}
+
+/* headings: the page title is big and regular weight, sections are small labels */
+
+header#title-block-header {
+    margin-bottom: 44px;
+    text-align: left;
+}
+
+h1,
+h1.title {
+    margin: 0 0 14px;
+    color: var(--bright);
+    font-size: 46px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    text-wrap: balance;
+}
+
+h1:not(:first-child) {
+    margin-top: 44px;
+}
+
+h2 {
+    margin: 44px 0 8px;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--muted);
+}
+
+h3 {
+    margin: 28px 0 4px;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.subtitle,
+.author,
+.date {
+    color: var(--muted);
+}
+
+strong {
+    font-weight: 500;
+    color: var(--bright);
+}
+
+blockquote {
+    margin: 1em 0;
+    padding-left: 16px;
+    border-left: 1px solid var(--line);
+    color: var(--muted);
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+}
+
+/* lists: ordered lists are the 01 / 02 project index */
+
+/* lists: only the page's own lists, so widgets inside apps keep theirs.
+   ordered lists are the 01 / 02 project index */
+
+body > ul,
+body > ol {
+    padding-left: 0;
+}
+
+body > ul {
+    list-style: none;
+}
+
+body > ul > li,
+body > ol > li {
+    position: relative;
+    padding-left: 40px;
+    max-width: calc(62ch - 40px);
+}
+
+body > ul > li::before {
+    content: "-";
+    position: absolute;
+    left: 0;
+    color: var(--muted);
+}
+
+body > ol {
+    list-style: none;
+    counter-reset: index;
+}
+
+body > ol > li {
+    counter-increment: index;
+}
+
+body > ol > li::before {
+    content: counter(index, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 3px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+body > ul > li + li,
+body > ol > li + li {
+    margin-top: 14px;
+}
+
+/* code */
+
+code {
+    font-family: var(--mono);
+    font-variant-ligatures: contextual;
+    font-size: 0.875em;
+    padding: 0.1em 0.3em;
+    background-color: var(--panel);
+}
+
+/* the color too: pages built with an older pandoc theme set it on
+   div.sourceCode, and plain identifiers inherit it */
+pre,
+div.sourceCode {
+    color: var(--text);
+    background-color: var(--panel);
+    border: 1px solid var(--line);
+}
+
+pre {
+    font-size: 13px;
+    margin: 1em 0;
+    padding: 16px;
+    overflow-x: auto;
+    line-height: 1.65;
+}
+
+div.sourceCode pre {
+    margin: 0;
+    border: 0;
+}
+
+pre code {
+    padding: 0;
+    background: none;
+    font-size: inherit;
+}
+
+/* pandoc highlight classes, mapped the way one dark colors code
+   https://pandoc.org/MANUAL.html#syntax-highlighting */
+code span.kw,
+code span.cf,
+code span.im,
+code span.pp,
+code span.at {
+    color: var(--keyword);
+}
+code span.fu {
+    color: var(--func);
+}
+code span.dt,
+code span.cn {
+    color: var(--type);
+}
+code span.dv,
+code span.bn,
+code span.fl {
+    color: var(--number);
+}
+code span.st,
+code span.ch,
+code span.ss,
+code span.vs,
+code span.sc {
+    color: var(--string);
+}
+code span.bu,
+code span.op {
+    color: var(--operator);
+}
+code span.co,
+code span.do,
+code span.an,
+code span.cv,
+code span.in {
+    color: var(--muted);
+}
+code span.al,
+code span.er {
+    color: var(--error);
+}
+code span.wa {
+    color: var(--warn);
+}
+code span.va,
+code span.ot,
+code span.ex {
+    color: var(--text);
+}
+
+/* tables */
+
+table {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+th {
+    font-weight: 400;
+    color: var(--muted);
+    text-align: left;
+}
+
+th,
+td {
+    padding: 0.5em 2em 0.5em 0;
+    border-bottom: 1px solid var(--line);
+}
+
+tr.even {
+    background: none;
+}
+
+img,
+video,
+iframe {
+    max-width: 100%;
+}
+
+@media (max-width: 600px) {
+    h1,
+    h1.title {
+        font-size: 34px;
+    }
+}
