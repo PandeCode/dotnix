@@ -24,7 +24,7 @@ let
   home =
     (import "${inputs.home-manager}/modules" {
       inherit pkgs;
-      extraSpecialArgs = { inherit inputs; };
+      extraSpecialArgs = { inherit inputs self; };
       configuration = {
         imports = [ "${self}/modules/home" ];
         home = {
